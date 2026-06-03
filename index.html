@@ -625,6 +625,20 @@
             <!-- Dynamically populated categories with cash balances -->
           </div>
         </div>
+
+        <!-- Owner Balances Chart -->
+        <div
+          class="bg-surface-container-lowest dark:bg-inverse-surface p-xl rounded-xl border border-outline-variant/30 shadow-sm space-y-lg">
+          <div class="flex justify-between items-center">
+            <h3 class="text-headline-sm font-bold text-on-surface">Total Uang per Pemilik Dana</h3>
+            <span
+              class="px-md py-xs bg-surface-container-low dark:bg-surface text-label-sm text-on-surface-variant font-bold rounded-full">Pemilik Dana</span>
+          </div>
+          <!-- Horizontal balance bars container -->
+          <div id="owner-balances-chart" class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+            <!-- Dynamically populated owners with cash balances -->
+          </div>
+        </div>
       </div>
 
       <!-- ==================== VIEW: TRANSACTIONS ==================== -->
@@ -2152,6 +2166,7 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       });
 
       renderCategoryBalancesChart();
+      renderOwnerBalancesChart();
     }
 
     function renderCategoryBalancesChart() {
@@ -2205,6 +2220,65 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
             </div>
             <div class="flex justify-between text-[10px] text-on-surface-variant font-medium">
               <span>Distribusi Aset</span>
+              <span>${pct}%</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderOwnerBalancesChart() {
+      const container = document.getElementById("owner-balances-chart");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const owners = state.settings.fundOwners || [];
+      if (owners.length === 0) {
+        container.innerHTML = `<p class="col-span-3 text-xs text-on-surface-variant text-center py-lg">Belum ada data pemilik dana.</p>`;
+        return;
+      }
+
+      const balances = owners.map(owner => {
+        const income = state.transactions
+          .filter(t => t.Tipe === owner.name && t.Arus === "Pemasukan")
+          .reduce((sum, t) => sum + t.Jumlah, 0);
+        const expense = state.transactions
+          .filter(t => t.Tipe === owner.name && t.Arus === "Pengeluaran")
+          .reduce((sum, t) => sum + t.Jumlah, 0);
+        const balance = income - expense;
+        return { name: owner.name, balance, isUtama: owner.isUtama };
+      });
+
+      const totalBalanceVal = balances.reduce((sum, b) => sum + Math.max(0, b.balance), 0) || 1;
+
+      balances.forEach(b => {
+        const icon = "person";
+        const pct = Math.min(100, Math.max(0, Math.round((Math.max(0, b.balance) / totalBalanceVal) * 100)));
+
+        const card = document.createElement("div");
+        card.className = "bg-surface-container-low dark:bg-inverse-surface/30 p-lg rounded-xl border border-outline-variant/30 flex flex-col justify-between gap-md hover:shadow-md transition-all duration-300";
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-md">
+              <div class="w-10 h-10 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary dark:text-on-primary-container">
+                <span class="material-symbols-outlined">${icon}</span>
+              </div>
+              <div>
+                <h4 class="font-bold text-body-md text-on-surface line-clamp-1">${b.name}</h4>
+                <p class="text-[10px] text-on-surface-variant">${b.isUtama ? 'Pemilik Utama' : 'Titipan'}</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold ${b.balance >= 0 ? 'text-primary dark:text-on-primary-container' : 'text-error'} tabular-nums">${formatRupiah(b.balance)}</span>
+          </div>
+          
+          <div class="space-y-xs mt-2">
+            <div class="h-2 bg-surface-container dark:bg-surface rounded-full overflow-hidden">
+              <div class="h-full bg-primary dark:bg-primary-container rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-on-surface-variant font-medium">
+              <span>Porsi Uang</span>
               <span>${pct}%</span>
             </div>
           </div>
