@@ -206,28 +206,28 @@
       background-color: #0b1c30;
       color: #eaf1ff;
     }
-    
-    .dark .text-on-surface, 
+
+    .dark .text-on-surface,
     .dark .text-on-background {
       color: #eaf1ff !important;
     }
-    
+
     .dark .text-on-surface-variant {
       color: #bec9c2 !important;
     }
-    
-    .dark .bg-surface, 
-    .dark .bg-surface-container-lowest, 
+
+    .dark .bg-surface,
+    .dark .bg-surface-container-lowest,
     .dark .bg-white {
       background-color: #213145 !important;
       border-color: rgba(190, 201, 194, 0.2) !important;
     }
-    
-    .dark .bg-surface-container-low, 
+
+    .dark .bg-surface-container-low,
     .dark .bg-surface-container {
       background-color: #131b2e !important;
     }
-    
+
     .dark .bg-surface-container-high {
       background-color: #0b1c30 !important;
     }
@@ -632,7 +632,8 @@
           <div class="flex justify-between items-center">
             <h3 class="text-headline-sm font-bold text-on-surface">Total Uang per Pemilik Dana</h3>
             <span
-              class="px-md py-xs bg-surface-container-low dark:bg-surface text-label-sm text-on-surface-variant font-bold rounded-full">Pemilik Dana</span>
+              class="px-md py-xs bg-surface-container-low dark:bg-surface text-label-sm text-on-surface-variant font-bold rounded-full">Pemilik
+              Dana</span>
           </div>
           <!-- Horizontal balance bars container -->
           <div id="owner-balances-chart" class="grid grid-cols-1 md:grid-cols-3 gap-lg">
@@ -2733,8 +2734,8 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
         col.innerHTML = `
           <div class="absolute -top-10 bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10 whitespace-nowrap flex flex-col gap-0.5">
-            <span class="text-primary font-bold">Masuk: ${formatRupiah(data.income)}</span>
-            <span class="text-error font-bold">Keluar: ${formatRupiah(data.expense)}</span>
+            <span class="text-green-500 font-bold">Masuk: ${formatRupiah(data.income)}</span>
+            <span class="text-red-500 font-bold">Keluar: ${formatRupiah(data.expense)}</span>
           </div>
           <div class="w-full flex justify-center items-end gap-1.5 h-48">
             <div class="w-[18px] bg-primary dark:bg-primary-container rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110" style="height: ${Math.max(2, incPct)}%;">
