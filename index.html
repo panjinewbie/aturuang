@@ -1160,18 +1160,287 @@
               </div>
             </div>
 
-            <!-- Dangerous Area Reset Card -->
+            <!-- Google Sheets Integration Card -->
             <div
-              class="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900 p-lg rounded-xl shadow-sm space-y-md">
-              <h3 class="text-headline-sm font-bold text-error flex items-center gap-xs">
-                <span class="material-symbols-outlined">danger</span> Zona Bahaya
+              class="bg-surface-container-low dark:bg-inverse-surface border border-outline-variant/30 p-lg rounded-xl shadow-sm space-y-md">
+              <h3 class="text-headline-sm font-bold text-primary flex items-center gap-xs">
+                <span class="material-symbols-outlined text-primary">sync</span> Integrasi Google Sheets
               </h3>
-              <p class="text-body-sm text-on-surface-variant">Menghapus seluruh transaksi dan anggaran lokal.</p>
-              <button onclick="confirmResetData()"
-                class="w-full py-md bg-error text-on-error rounded font-bold hover:opacity-90 transition-all text-label-md shadow-sm flex items-center justify-center gap-xs">
-                <span class="material-symbols-outlined">delete_forever</span> Reset Data Lokal
-              </button>
+              <p class="text-body-sm text-on-surface-variant">
+                Hubungkan aplikasi dengan Google Sheets Anda. Salin kode Apps Script berikut dan tempelkan ke proyek
+                Apps Script Anda.
+              </p>
+              <div class="relative">
+                <textarea id="appsScriptCode"
+                  class="w-full h-32 p-sm border border-outline-variant rounded bg-surface-container-low dark:bg-surface text-body-md text-on-surface focus:outline-none"
+                  readonly>
+/**
+ * GOOGLE APPS SCRIPT FOR ATUR UANG DATABASE
+ */
+var SECURITY_TOKEN = "";
+
+function doGet(e) {
+  return handleResponse(function() {
+    var key = e.parameter.key || "";
+    if (SECURITY_TOKEN && key !== SECURITY_TOKEN) {
+      return { success: false, error: "Akses Ditolak: Token tidak valid." };
+    }
+    
+    var db = initDb();
+    
+    var collaborators = ["panji.newbie@gmail.com"];
+    try {
+      var ss;
+      try {
+        ss = SpreadsheetApp.openById("10HknKjslZC43e0W0rYBH5KJD_tAJ8fVr5VZBQHBsz9g");
+      } catch (e) {
+        ss = SpreadsheetApp.getActiveSpreadsheet();
+      }
+      
+      ss.getEditors().forEach(function(u) {
+        var email = u.getEmail();
+        if (email && collaborators.indexOf(email) === -1) {
+          collaborators.push(email);
+        }
+      });
+      ss.getViewers().forEach(function(u) {
+        var email = u.getEmail();
+        if (email && collaborators.indexOf(email) === -1) {
+          collaborators.push(email);
+        }
+      });
+    } catch (err) {
+      // Mengabaikan jika izin Apps Script dibatasi
+    }
+    
+    return {
+      success: true,
+      transactions: getSheetData(db.transactionsSheet),
+      budgets: getSheetData(db.budgetsSheet),
+      settings: getSheetData(db.settingsSheet),
+      collaborators: collaborators
+    };
+  });
+}
+
+function doPost(e) {
+  return handleResponse(function() {
+    var payload = JSON.parse(e.postData.contents);
+    var key = payload.key || e.parameter.key || "";
+    if (SECURITY_TOKEN && key !== SECURITY_TOKEN) {
+      return { success: false, error: "Akses Ditolak." };
+    }
+    var action = payload.action;
+    var db = initDb();
+    
+    switch (action) {
+      case "syncAll":
+        setSheetData(db.transactionsSheet, payload.transactions);
+        setSheetData(db.budgetsSheet, payload.budgets);
+        setSheetData(db.settingsSheet, payload.settings);
+        return { success: true, message: "Sinkronisasi penuh berhasil." };
+      case "addTransaction":
+        appendRow(db.transactionsSheet, payload.data);
+        return { success: true };
+      case "updateTransaction":
+        updateRow(db.transactionsSheet, "ID", payload.data.ID, payload.data);
+        return { success: true };
+      case "deleteTransaction":
+        deleteRow(db.transactionsSheet, "ID", payload.id);
+        return { success: true };
+      case "saveBudget":
+        upsertRow(db.budgetsSheet, "Kategori", payload.data.Kategori, payload.data);
+        return { success: true };
+      case "deleteBudget":
+        deleteRow(db.budgetsSheet, "Kategori", payload.kategori);
+        return { success: true };
+      case "saveSetting":
+        upsertRow(db.settingsSheet, "Key", payload.data.Key, payload.data);
+        return { success: true };
+      default:
+        return { success: false, error: "Aksi tidak dikenal." };
+    }
+  });
+}
+
+function handleResponse(callback) {
+  var output;
+  try {
+    var result = callback();
+    output = JSON.stringify(result);
+  } catch (err) {
+    output = JSON.stringify({ success: false, error: err.toString() });
+  }
+  return ContentService.createTextOutput(output).setMimeType(ContentService.MimeType.JSON);
+}
+
+function initDb() {
+  var ss;
+  try {
+    ss = SpreadsheetApp.openById("10HknKjslZC43e0W0rYBH5KJD_tAJ8fVr5VZBQHBsz9g");
+  } catch(e) {
+    ss = SpreadsheetApp.getActiveSpreadsheet();
+  }
+  
+  var tSheet = ss.getSheetByName("Transactions");
+  if (!tSheet) {
+    tSheet = ss.insertSheet("Transactions");
+    var headers = ["ID", "Tanggal", "Kategori", "Tipe", "Keterangan", "Jumlah", "Arus"];
+    tSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
+    tSheet.setFrozenRows(1);
+  }
+  
+  var bSheet = ss.getSheetByName("Budgets");
+  if (!bSheet) {
+    bSheet = ss.insertSheet("Budgets");
+    var headers = ["Kategori", "Limit", "Tipe"];
+    bSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
+    bSheet.setFrozenRows(1);
+  }
+  
+  var sSheet = ss.getSheetByName("Settings");
+  if (!sSheet) {
+    sSheet = ss.insertSheet("Settings");
+    var headers = ["Key", "Value"];
+    sSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
+    sSheet.setFrozenRows(1);
+  }
+  
+  return {
+    transactionsSheet: tSheet,
+    budgetsSheet: bSheet,
+    settingsSheet: sSheet
+  };
+}
+
+function getSheetData(sheet) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var values = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).getValues();
+  var data = [];
+  for (var r = 0; r < values.length; r++) {
+    var obj = {};
+    for (var c = 0; c < headers.length; c++) {
+      var val = values[r][c];
+      if (headers[c] === "Jumlah" || headers[c] === "Limit") {
+        obj[headers[c]] = Number(val) || 0;
+      } else if (val instanceof Date) {
+        obj[headers[c]] = Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+      } else {
+        obj[headers[c]] = val;
+      }
+    }
+    data.push(obj);
+  }
+  return data;
+}
+
+function setSheetData(sheet, dataList) {
+  var lastRow = sheet.getLastRow();
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  if (lastRow > 1) {
+    sheet.deleteRows(2, lastRow - 1);
+  }
+  if (!dataList || dataList.length === 0) return;
+  var values = [];
+  for (var i = 0; i < dataList.length; i++) {
+    var rowObj = dataList[i];
+    var rowVals = [];
+    for (var c = 0; c < headers.length; c++) {
+      var val = rowObj[headers[c]];
+      rowVals.push(val === undefined ? "" : val);
+    }
+    values.push(rowVals);
+  }
+  sheet.getRange(2, 1, values.length, headers.length).setValues(values);
+}
+
+function appendRow(sheet, rowData) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var rowVals = [];
+  for (var c = 0; c < headers.length; c++) {
+    var val = rowData[headers[c]];
+    rowVals.push(val === undefined ? "" : val);
+  }
+  sheet.appendRow(rowVals);
+}
+
+function updateRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var pkColIndex = headers.indexOf(primaryKeyName) + 1;
+  if (pkColIndex === 0) return;
+  var values = sheet.getRange(2, pkColIndex, lastRow - 1, 1).getValues();
+  for (var r = 0; r < values.length; r++) {
+    if (values[r][0].toString() === primaryKeyValue.toString()) {
+      var rowIndex = r + 2;
+      var rowVals = [];
+      for (var c = 0; c < headers.length; c++) {
+        var val = rowData[headers[c]];
+        rowVals.push(val === undefined ? "" : val);
+      }
+      sheet.getRange(rowIndex, 1, 1, headers.length).setValues([rowVals]);
+      break;
+    }
+  }
+}
+
+function deleteRow(sheet, primaryKeyName, primaryKeyValue) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var pkColIndex = headers.indexOf(primaryKeyName) + 1;
+  if (pkColIndex === 0) return;
+  var values = sheet.getRange(2, pkColIndex, lastRow - 1, 1).getValues();
+  for (var r = values.length - 1; r >= 0; r--) {
+    if (values[r][0].toString() === primaryKeyValue.toString()) {
+      sheet.deleteRow(r + 2);
+    }
+  }
+}
+
+function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
+  var lastRow = sheet.getLastRow();
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var pkColIndex = headers.indexOf(primaryKeyName) + 1;
+  if (pkColIndex === 0) return;
+  var found = false;
+  if (lastRow > 1) {
+    var values = sheet.getRange(2, pkColIndex, lastRow - 1, 1).getValues();
+    for (var r = 0; r < values.length; r++) {
+      if (values[r][0].toString() === primaryKeyValue.toString()) {
+        var rowIndex = r + 2;
+        var rowVals = [];
+        for (var c = 0; c < headers.length; c++) {
+          var val = rowData[headers[c]];
+          rowVals.push(val === undefined ? "" : val);
+        }
+        sheet.getRange(rowIndex, 1, 1, headers.length).setValues([rowVals]);
+        found = true;
+        break;
+      }
+    }
+  }
+  if (!found) {
+    appendRow(sheet, rowData);
+  }
+}
+                </textarea>
+                <button onclick="copyAppsScript()"
+                  class="absolute right-2 top-2 p-1 text-primary hover:bg-surface-container-high rounded-full">
+                  <span class="material-symbols-outlined">content_copy</span>
+                </button>
+              </div>
             </div>
+            <script>
+              function copyAppsScript() {
+                const code = document.getElementById('appsScriptCode');
+                code.select();
+                document.execCommand('copy');
+              }
+            </script>
 
           </div>
         </div>
@@ -2735,7 +3004,7 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
         col.innerHTML = `
           <div class="absolute -top-10 bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10 whitespace-nowrap flex flex-col gap-0.5">
             <span class="text-green-500 font-bold">Masuk: ${formatRupiah(data.income)}</span>
-            <span class="text-red-500 font-bold">Keluar: ${formatRupiah(data.expense)}</span>
+            <span class="text-red-400 font-bold">Keluar: ${formatRupiah(data.expense)}</span>
           </div>
           <div class="w-full flex justify-center items-end gap-1.5 h-48">
             <div class="w-[18px] bg-primary dark:bg-primary-container rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110" style="height: ${Math.max(2, incPct)}%;">
