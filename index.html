@@ -2947,9 +2947,11 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       const filterCat = document.getElementById("tx-filter-category");
       const currentSelected = filterCat.value;
 
-      filterCat.innerHTML = `<option value="Semua">Semua Kategori</option>`;
+      filterCat.innerHTML = `<option value="Semua">Semua Rekening</option>`;
 
-      const categories = [...new Set(state.transactions.map(t => t.Kategori))];
+      const bankNames = (state.settings.banks || []).map(b => b.name);
+      const txCategories = state.transactions.map(t => t.Kategori);
+      const categories = [...new Set([...bankNames, ...txCategories])].filter(Boolean);
       categories.forEach(c => {
         const opt = document.createElement("option");
         opt.value = c;
@@ -3714,8 +3716,34 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
         document.getElementById("tx-modal-title").innerText = "Tambah Transaksi Baru";
         document.getElementById("tx-form-id").value = "";
         document.getElementById("tx-form-date").value = formatDateISO(new Date());
-        document.getElementById("tx-form-category").value = primaryBank;
-        document.getElementById("tx-form-type").value = primaryOwner;
+
+        const txFormCat = document.getElementById("tx-form-category");
+        const txFormType = document.getElementById("tx-form-type");
+        const filterCatEl = document.getElementById("tx-filter-category");
+        const filterTypeEl = document.getElementById("tx-filter-type");
+
+        let targetBank = primaryBank;
+        if (state.activeTab === "transactions" && filterCatEl && filterCatEl.value && filterCatEl.value !== "Semua") {
+          const selectedCat = filterCatEl.value;
+          if (!Array.from(txFormCat.options).some(o => o.value === selectedCat)) {
+            const opt = document.createElement("option");
+            opt.value = selectedCat;
+            opt.innerText = selectedCat;
+            txFormCat.appendChild(opt);
+          }
+          targetBank = selectedCat;
+        }
+
+        let targetOwner = primaryOwner;
+        if (state.activeTab === "transactions" && filterTypeEl && filterTypeEl.value && filterTypeEl.value !== "Semua") {
+          const selectedType = filterTypeEl.value;
+          if (Array.from(txFormType.options).some(o => o.value === selectedType)) {
+            targetOwner = selectedType;
+          }
+        }
+
+        txFormCat.value = targetBank;
+        txFormType.value = targetOwner;
         document.getElementById("tx-form-amount").value = "";
         document.getElementById("tx-form-desc").value = "";
         setTxArus("Pengeluaran");
