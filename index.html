@@ -481,6 +481,7 @@
       <div id="view-dashboard" class="view-tab space-y-2xl">
         <!-- Header -->
         <header class="flex justify-between items-end">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-md">
           <div>
             <h2 class="font-bold text-headline-lg text-on-surface hidden md:block">Ringkasan Keuangan</h2>
             <h2 class="font-bold text-headline-lg-mobile text-on-surface md:hidden">Halo, Selamat Datang</h2>
@@ -488,13 +489,38 @@
                 id="dashboard-user-name" class="font-bold text-primary">Mas Panji Purnomo</span>.</p>
           </div>
           <div class="hidden md:flex items-center gap-md">
+          <div class="flex flex-wrap items-center gap-sm w-full md:w-auto">
             <button onclick="toggleDarkMode()"
               class="p-sm bg-surface-container hover:bg-surface-container-high rounded-full transition-colors flex items-center justify-center">
+              class="hidden md:flex p-sm bg-surface-container hover:bg-surface-container-high rounded-full transition-colors items-center justify-center">
               <span class="material-symbols-outlined text-on-surface">dark_mode</span>
             </button>
             <div class="bg-surface-container p-sm rounded-xl flex items-center gap-sm border border-outline-variant/35">
               <span class="material-symbols-outlined text-primary">calendar_today</span>
               <span id="dashboard-date-range" class="text-label-md font-semibold text-on-surface">Bulan Ini</span>
+            <div class="bg-surface-container dark:bg-inverse-surface px-md py-xs rounded-xl flex flex-wrap items-center gap-xs border border-outline-variant/35 w-full sm:w-auto">
+              <span class="material-symbols-outlined text-primary text-[20px] mr-xs">calendar_today</span>
+              <select id="dashboard-period-year" onchange="setPeriodFilter(this.value, null)"
+                class="bg-transparent border-none py-1 pr-6 pl-0 focus:ring-0 text-label-md font-semibold text-on-surface cursor-pointer">
+                <option value="all">Semua Tahun</option>
+              </select>
+              <span class="text-outline-variant/60">•</span>
+              <select id="dashboard-period-month" onchange="setPeriodFilter(null, this.value)"
+                class="bg-transparent border-none py-1 pr-6 pl-0 focus:ring-0 text-label-md font-semibold text-on-surface cursor-pointer">
+                <option value="all">Semua Bulan</option>
+                <option value="0">Januari</option>
+                <option value="1">Februari</option>
+                <option value="2">Maret</option>
+                <option value="3">April</option>
+                <option value="4">Mei</option>
+                <option value="5">Juni</option>
+                <option value="6">Juli</option>
+                <option value="7">Agustus</option>
+                <option value="8">September</option>
+                <option value="9">Oktober</option>
+                <option value="10">November</option>
+                <option value="11">Desember</option>
+              </select>
             </div>
           </div>
         </header>
@@ -506,11 +532,14 @@
             class="md:col-span-6 lg:col-span-5 bg-primary text-on-primary p-xl rounded-xl relative overflow-hidden flex flex-col justify-between h-64 border border-primary/50 shadow-md">
             <div class="z-10">
               <p class="text-label-md font-medium opacity-80 uppercase tracking-widest">Uang Bersih Saya</p>
+              <p id="card-net-worth-label" class="text-label-md font-medium opacity-80 uppercase tracking-widest">Uang Bersih Saya</p>
               <h3 id="card-net-worth" class="text-display-lg font-bold mt-xs tracking-tight">Rp 0</h3>
+              <p id="card-net-worth-accumulated" class="text-label-sm opacity-75 mt-1 hidden"></p>
             </div>
             <div class="z-10 flex flex-col gap-sm border-t border-white/20 pt-sm">
               <div class="flex justify-between items-center">
                 <p class="text-label-sm opacity-70">Saldo Total (Termasuk Titipan)</p>
+                <p id="card-total-balance-label" class="text-label-sm opacity-70">Saldo Total (Termasuk Titipan)</p>
                 <p id="card-total-balance" class="text-body-md font-bold">Rp 0</p>
               </div>
               <div class="flex justify-between items-center text-label-sm">
@@ -537,6 +566,7 @@
               </div>
               <div>
                 <p class="text-label-sm font-medium text-on-surface-variant">Total Pemasukan</p>
+                <p id="card-income-label" class="text-label-sm font-medium text-on-surface-variant">Total Pemasukan</p>
                 <p id="card-total-income"
                   class="text-headline-sm font-bold text-primary dark:text-on-primary-container">Rp 0</p>
               </div>
@@ -549,6 +579,7 @@
               </div>
               <div>
                 <p class="text-label-sm font-medium text-on-surface-variant">Total Pengeluaran</p>
+                <p id="card-expense-label" class="text-label-sm font-medium text-on-surface-variant">Total Pengeluaran</p>
                 <p id="card-total-expense" class="text-headline-sm font-bold text-error">Rp 0</p>
               </div>
             </div>
@@ -577,6 +608,7 @@
         <!-- Data Visualizations -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
           <!-- Weekly Spend Chart -->
+          <!-- Weekly / Weekday Comparison Chart -->
           <div
             class="lg:col-span-8 bg-surface-container-lowest dark:bg-inverse-surface p-xl rounded-xl border border-outline-variant/30 shadow-sm">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md mb-xl">
@@ -587,12 +619,30 @@
                 <span
                   class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center"
                   onclick="navigate('reports')">Detail Laporan</span>
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md mb-lg">
+              <div>
+                <h3 id="weekday-chart-title" class="text-headline-sm font-bold text-on-surface">Pengeluaran per Hari (Senin – Minggu)</h3>
+                <p id="weekday-chart-subtitle" class="text-label-sm text-on-surface-variant mt-0.5">Periode: Semua Tahun</p>
+              </div>
+              <div class="flex flex-wrap gap-xs self-stretch md:self-auto">
+                <button id="weekday-mode-expense" type="button" onclick="setWeekdayChartMode('expense')"
+                  class="px-md py-xs bg-primary text-on-primary text-label-sm rounded-full cursor-pointer flex items-center justify-center font-bold transition-colors">Pengeluaran</button>
+                <button id="weekday-mode-income" type="button" onclick="setWeekdayChartMode('income')"
+                  class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center transition-colors">Pemasukan</button>
+                <button id="weekday-mode-compare" type="button" onclick="setWeekdayChartMode('compare')"
+                  class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center transition-colors">Bandingkan</button>
+                <button type="button" onclick="navigate('reports')"
+                  class="px-md py-xs bg-surface-container-low dark:bg-surface text-label-sm text-primary font-semibold rounded-full cursor-pointer flex items-center justify-center border border-outline-variant/30">Detail Laporan</button>
               </div>
             </div>
             <!-- Dynamic SVG Spend Trend Chart container -->
+            <!-- Dynamic Spend/Income Weekday Trend Chart container -->
             <div id="weekly-chart-container"
               class="h-64 flex items-end justify-between px-md relative pt-6 border-b border-outline-variant/20">
+              class="h-64 flex items-end justify-between px-1 md:px-md gap-1 md:gap-sm relative pt-10 border-b border-outline-variant/20">
               <!-- Dynamically populated bars will go here via JS -->
+            </div>
+            <div id="weekday-chart-insight" class="mt-md flex flex-wrap items-center justify-between gap-sm text-label-sm text-on-surface-variant">
             </div>
           </div>
 
@@ -658,8 +708,10 @@
 
         <!-- Filters Section (Bento Grid Style) -->
         <section class="grid grid-cols-1 md:grid-cols-4 gap-md">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
           <div
             class="md:col-span-2 bg-white dark:bg-inverse-surface border border-outline-variant/30 p-md rounded-xl flex items-center gap-md shadow-sm">
+            class="sm:col-span-2 bg-white dark:bg-inverse-surface border border-outline-variant/30 p-md rounded-xl flex items-center gap-md shadow-sm">
             <span class="material-symbols-outlined text-outline">search</span>
             <input id="tx-search" oninput="filterTransactions()"
               class="bg-transparent border-none focus:ring-0 w-full text-body-md text-on-surface placeholder:text-outline-variant/60"
@@ -686,6 +738,17 @@
                 class="bg-transparent border-none p-0 focus:ring-0 text-label-md text-on-surface cursor-pointer select-none">
                 <option value="Semua">Semua Rekening</option>
                 <!-- Dynamically populated from banks list -->
+              </select>
+            </div>
+          </div>
+          <div
+            class="bg-white dark:bg-inverse-surface border border-outline-variant/30 p-md rounded-xl flex items-center gap-md shadow-sm">
+            <span class="material-symbols-outlined text-outline">calendar_today</span>
+            <div class="flex flex-col flex-grow">
+              <span class="text-label-sm font-semibold text-outline">Periode Tahun</span>
+              <select id="tx-filter-year" onchange="filterTransactions()"
+                class="bg-transparent border-none p-0 focus:ring-0 text-label-md text-on-surface cursor-pointer select-none">
+                <option value="all">Semua Tahun</option>
               </select>
             </div>
           </div>
@@ -829,6 +892,29 @@
             class="flex items-center gap-sm bg-surface-container dark:bg-surface px-md py-sm rounded-full border border-outline-variant/30 select-none">
             <span class="material-symbols-outlined text-primary">calendar_today</span>
             <span class="text-label-md font-bold text-on-surface">Periode: Semua Data</span>
+            class="flex flex-wrap items-center gap-xs bg-surface-container dark:bg-surface px-md py-xs rounded-full border border-outline-variant/30 select-none">
+            <span class="material-symbols-outlined text-primary text-[20px] mr-xs">calendar_today</span>
+            <select id="reports-period-year" onchange="setPeriodFilter(this.value, null)"
+              class="bg-transparent border-none py-1 pr-6 pl-0 focus:ring-0 text-label-md font-bold text-on-surface cursor-pointer">
+              <option value="all">Semua Tahun</option>
+            </select>
+            <span class="text-outline-variant/60">•</span>
+            <select id="reports-period-month" onchange="setPeriodFilter(null, this.value)"
+              class="bg-transparent border-none py-1 pr-6 pl-0 focus:ring-0 text-label-md font-bold text-on-surface cursor-pointer">
+              <option value="all">Semua Bulan</option>
+              <option value="0">Januari</option>
+              <option value="1">Februari</option>
+              <option value="2">Maret</option>
+              <option value="3">April</option>
+              <option value="4">Mei</option>
+              <option value="5">Juni</option>
+              <option value="6">Juli</option>
+              <option value="7">Agustus</option>
+              <option value="8">September</option>
+              <option value="9">Oktober</option>
+              <option value="10">November</option>
+              <option value="11">Desember</option>
+            </select>
           </div>
         </header>
 
@@ -838,6 +924,7 @@
             class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/30 p-lg rounded-xl shadow-sm flex flex-col justify-between">
             <div>
               <p class="text-label-sm font-semibold text-on-surface-variant mb-xs">Total Pemasukan</p>
+              <p id="report-income-label" class="text-label-sm font-semibold text-on-surface-variant mb-xs">Total Pemasukan</p>
               <h3 id="report-total-income"
                 class="text-headline-sm font-bold text-primary dark:text-on-primary-container">Rp 0</h3>
             </div>
@@ -847,6 +934,7 @@
             class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/30 p-lg rounded-xl shadow-sm flex flex-col justify-between">
             <div>
               <p class="text-label-sm font-semibold text-on-surface-variant mb-xs">Total Pengeluaran</p>
+              <p id="report-expense-label" class="text-label-sm font-semibold text-on-surface-variant mb-xs">Total Pengeluaran</p>
               <h3 id="report-total-expense" class="text-headline-sm font-bold text-error">Rp 0</h3>
             </div>
             <p class="text-[10px] text-on-surface-variant mt-md">Arus dana keluar (Belanja, makan, tagihan, dll)</p>
@@ -864,15 +952,47 @@
           </div>
         </div>
 
+        <!-- Yearly Breakdown Summary Table -->
+        <div
+          class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/30 rounded-xl overflow-hidden shadow-sm">
+          <div class="p-lg border-b border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-xs">
+            <div>
+              <h4 class="font-bold text-headline-sm text-on-surface">Ringkasan Pendapatan &amp; Pengeluaran per Tahun</h4>
+              <p class="text-label-sm text-on-surface-variant">Klik salah satu tahun untuk memfilter seluruh dashboard dan laporan.</p>
+            </div>
+            <button type="button" onclick="setPeriodFilter('all', 'all')"
+              class="self-start sm:self-auto px-md py-xs rounded-full text-label-sm font-bold bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors">Tampilkan Semua Tahun</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="bg-surface-container-low dark:bg-surface text-on-surface-variant">
+                  <th class="px-lg py-md font-bold text-label-md">Tahun</th>
+                  <th class="px-lg py-md font-bold text-label-md">Transaksi</th>
+                  <th class="px-lg py-md font-bold text-label-md">Pendapatan (Masuk)</th>
+                  <th class="px-lg py-md font-bold text-label-md">Pengurangan (Keluar)</th>
+                  <th class="px-lg py-md font-bold text-label-md">Selisih Bersih</th>
+                  <th class="px-lg py-md font-bold text-label-md">Saving Rate</th>
+                </tr>
+              </thead>
+              <tbody id="yearly-summary-table" class="divide-y divide-outline-variant/20">
+                <!-- Dynamically populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Interactive SVGs & Visualizations -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
           <!-- Multi-month Income vs Expense Chart -->
           <div
             class="lg:col-span-7 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/30 p-lg rounded-xl shadow-sm">
             <h4 class="font-bold text-headline-sm text-on-surface mb-xl">Pemasukan vs Pengeluaran Bulanan</h4>
+            <h4 id="multi-month-chart-title" class="font-bold text-headline-sm text-on-surface mb-xl">Pemasukan vs Pengeluaran Bulanan</h4>
             <!-- Simulated dynamic SVG Bar Chart -->
             <div id="multi-month-chart"
               class="h-64 flex items-end justify-between px-md gap-gutter relative pt-6 border-b border-outline-variant/20">
+              class="h-64 flex items-end justify-between px-2 md:px-md gap-1 md:gap-gutter relative pt-10 border-b border-outline-variant/20 overflow-x-auto">
               <!-- Loaded dynamically by JS -->
             </div>
             <div class="mt-lg flex justify-center gap-lg text-label-sm">
@@ -1816,6 +1936,11 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
         fundOwners: [],
         banks: []
       },
+      period: {
+        year: "all",
+        month: "all"
+      },
+      weekdayChartMode: "expense",
       isAuthenticated: false,
       currentUid: null   // Firebase UID untuk menyimpan data per-akun
     };
@@ -1851,6 +1976,11 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
           state.budgets = parsed.budgets || [];
           state.settings = parsed.settings || state.settings;
           state.activeTab = parsed.activeTab || "dashboard";
+          state.period = {
+            year: parsed.period?.year || "all",
+            month: parsed.period?.month || "all"
+          };
+          state.weekdayChartMode = parsed.weekdayChartMode || "expense";
           // Pastikan currentUid tidak dimuat dari localStorage (harus dari Firebase Auth)
           state.currentUid = null;
 
@@ -2346,6 +2476,7 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
     function renderAll() {
       updateSyncCard();
+      populatePeriodSelectors();
       document.getElementById("dashboard-user-name").innerText = state.settings.profileName;
 
       if (state.activeTab === "dashboard") {
@@ -2361,9 +2492,147 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       }
     }
 
+    // ==================== PERIOD & DATE FILTER HELPERS ====================
+    function parseTransactionDate(dateStr) {
+      if (!dateStr) return null;
+      const str = String(dateStr).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoMatch) {
+        const year = Number(isoMatch[1]);
+        const month = Number(isoMatch[2]) - 1;
+        const day = Number(isoMatch[3]);
+        const d = new Date(year, month, day);
+        return { year, month, day, date: d, weekdayMonFirst: (d.getDay() + 6) % 7 };
+      }
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return null;
+      return {
+        year: d.getFullYear(),
+        month: d.getMonth(),
+        day: d.getDate(),
+        date: d,
+        weekdayMonFirst: (d.getDay() + 6) % 7
+      };
+    }
+
+    function getAvailableYears() {
+      const years = new Set();
+      years.add(new Date().getFullYear());
+      state.transactions.forEach(t => {
+        const parsed = parseTransactionDate(t.Tanggal);
+        if (parsed && parsed.year) years.add(parsed.year);
+      });
+      return Array.from(years).sort((a, b) => b - a);
+    }
+
+    function getPeriodLabel(period = state.period) {
+      const mNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const y = period?.year || "all";
+      const m = period?.month || "all";
+      if (y === "all" && m === "all") return "Semua Tahun";
+      if (y !== "all" && m === "all") return `Tahun ${y}`;
+      if (y === "all" && m !== "all") return `${mNames[Number(m)]} (Semua Tahun)`;
+      return `${mNames[Number(m)]} ${y}`;
+    }
+
+    function filterTransactionsByPeriod(transactions = state.transactions, period = state.period) {
+      const y = period?.year || "all";
+      const m = period?.month || "all";
+      if (y === "all" && m === "all") return transactions;
+      return transactions.filter(t => {
+        const parsed = parseTransactionDate(t.Tanggal);
+        if (!parsed) return false;
+        const matchYear = y === "all" || parsed.year === Number(y);
+        const matchMonth = m === "all" || parsed.month === Number(m);
+        return matchYear && matchMonth;
+      });
+    }
+
+    function populatePeriodSelectors() {
+      const years = getAvailableYears();
+      const yearIds = ["dashboard-period-year", "reports-period-year"];
+      yearIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = `<option value="all">Semua Tahun</option>`;
+        years.forEach(y => {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.innerText = `Tahun ${y}`;
+          sel.appendChild(opt);
+        });
+        const targetYear = state.period?.year || "all";
+        sel.value = Array.from(sel.options).some(o => o.value === targetYear) ? targetYear : "all";
+      });
+
+      const monthIds = ["dashboard-period-month", "reports-period-month"];
+      monthIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const targetMonth = state.period?.month || "all";
+        sel.value = Array.from(sel.options).some(o => o.value === targetMonth) ? targetMonth : "all";
+      });
+
+      const txYearSel = document.getElementById("tx-filter-year");
+      if (txYearSel) {
+        const currentVal = txYearSel.value || "all";
+        txYearSel.innerHTML = `<option value="all">Semua Tahun</option>`;
+        years.forEach(y => {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.innerText = `Tahun ${y}`;
+          txYearSel.appendChild(opt);
+        });
+        txYearSel.value = Array.from(txYearSel.options).some(o => o.value === currentVal) ? currentVal : "all";
+      }
+    }
+
+    function setPeriodFilter(year, month) {
+      if (!state.period) state.period = { year: "all", month: "all" };
+      if (year !== null && year !== undefined) state.period.year = String(year);
+      if (month !== null && month !== undefined) state.period.month = String(month);
+      saveStateLocally();
+      renderAll();
+    }
+
+    function setWeekdayChartMode(mode) {
+      state.weekdayChartMode = mode;
+      saveStateLocally();
+      renderWeeklySpendChart();
+    }
+
     // ==================== BERANDA/DASHBOARD COMPONENT ====================
     function renderDashboard() {
       const { netWorth, totalBalance, totalIncome, totalExpense, titipanBalance } = calculateStats();
+      const periodTxs = filterTransactionsByPeriod(state.transactions);
+      const isFiltered = (state.period?.year && state.period.year !== "all") || (state.period?.month && state.period.month !== "all");
+      const periodLabel = getPeriodLabel();
+
+      const { netWorth, totalBalance, totalIncome, totalExpense, titipanBalance } = calculateStats(periodTxs);
+      const allTimeStats = calculateStats(state.transactions);
+
+      document.getElementById("card-net-worth-label").innerText = isFiltered
+        ? `Arus Bersih Saya (${periodLabel})`
+        : "Uang Bersih Saya";
+      document.getElementById("card-total-balance-label").innerText = isFiltered
+        ? `Selisih Total (${periodLabel})`
+        : "Saldo Total (Termasuk Titipan)";
+      document.getElementById("card-income-label").innerText = isFiltered
+        ? `Pemasukan (${periodLabel})`
+        : "Total Pemasukan";
+      document.getElementById("card-expense-label").innerText = isFiltered
+        ? `Pengeluaran (${periodLabel})`
+        : "Total Pengeluaran";
+
+      const accEl = document.getElementById("card-net-worth-accumulated");
+      if (accEl) {
+        if (isFiltered) {
+          accEl.innerText = `Total Aset Bersih Akumulasi: ${formatRupiah(allTimeStats.netWorth)}`;
+          accEl.classList.remove("hidden");
+        } else {
+          accEl.classList.add("hidden");
+        }
+      }
 
       document.getElementById("card-net-worth").innerText = formatRupiah(netWorth);
       document.getElementById("card-total-balance").innerText = formatRupiah(totalBalance);
@@ -2398,10 +2667,15 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
       const recents = [...state.transactions]
         .sort((a, b) => new Date(b.Tanggal) - new Date(a.Tanggal))
+      const recents = [...periodTxs]
+        .sort((a, b) => (parseTransactionDate(b.Tanggal)?.date || 0) - (parseTransactionDate(a.Tanggal)?.date || 0))
         .slice(0, 4);
 
       if (recents.length === 0) {
         list.innerHTML = `<p class="text-xs text-on-surface-variant text-center py-xl">Belum ada transaksi</p>`;
+        list.innerHTML = `<p class="text-xs text-on-surface-variant text-center py-xl">Belum ada transaksi pada periode ${periodLabel}</p>`;
+        renderCategoryBalancesChart();
+        renderOwnerBalancesChart();
         return;
       }
 
@@ -2559,16 +2833,40 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
     function renderWeeklySpendChart() {
       const container = document.getElementById("weekly-chart-container");
+      const titleEl = document.getElementById("weekday-chart-title");
+      const subEl = document.getElementById("weekday-chart-subtitle");
+      const insightEl = document.getElementById("weekday-chart-insight");
+      if (!container) return;
       container.innerHTML = "";
 
       const days = [];
       const labels = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
       const dateList = [];
+      const mode = state.weekdayChartMode || "expense";
+      const periodLabel = getPeriodLabel();
+      const periodTxs = filterTransactionsByPeriod(state.transactions);
 
       for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
         dateList.push(d);
+      // Update active toggle pill styling
+      const activePill = "px-md py-xs bg-primary text-on-primary text-label-sm rounded-full cursor-pointer flex items-center justify-center font-bold transition-colors";
+      const inactivePill = "px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center hover:bg-surface-container-high transition-colors";
+      const btnExpense = document.getElementById("weekday-mode-expense");
+      const btnIncome = document.getElementById("weekday-mode-income");
+      const btnCompare = document.getElementById("weekday-mode-compare");
+      if (btnExpense) btnExpense.className = mode === "expense" ? activePill : inactivePill;
+      if (btnIncome) btnIncome.className = mode === "income" ? activePill : inactivePill;
+      if (btnCompare) btnCompare.className = mode === "compare" ? activePill : inactivePill;
+
+      if (titleEl) {
+        if (mode === "income") titleEl.innerText = "Pemasukan per Hari (Senin – Minggu)";
+        else if (mode === "compare") titleEl.innerText = "Pemasukan vs Pengeluaran per Hari";
+        else titleEl.innerText = "Pengeluaran per Hari (Senin – Minggu)";
+      }
+      if (subEl) {
+        subEl.innerText = `Periode: ${periodLabel} • Total transaksi periode: ${periodTxs.length}`;
       }
 
       const spendValues = dateList.map(date => {
@@ -2576,17 +2874,59 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
         return state.transactions
           .filter(t => t.Tanggal === dateStr && t.Arus === "Pengeluaran")
           .reduce((sum, t) => sum + t.Jumlah, 0);
+      const dayMeta = [
+        { short: "Sen", full: "Senin" },
+        { short: "Sel", full: "Selasa" },
+        { short: "Rab", full: "Rabu" },
+        { short: "Kam", full: "Kamis" },
+        { short: "Jum", full: "Jumat" },
+        { short: "Sab", full: "Sabtu" },
+        { short: "Min", full: "Minggu" }
+      ];
+
+      const buckets = dayMeta.map(d => ({
+        ...d,
+        income: 0,
+        expense: 0,
+        incomeCount: 0,
+        expenseCount: 0
+      }));
+
+      periodTxs.forEach(t => {
+        const parsed = parseTransactionDate(t.Tanggal);
+        if (!parsed) return;
+        const b = buckets[parsed.weekdayMonFirst];
+        if (!b) return;
+        if (t.Arus === "Pemasukan") {
+          b.income += Number(t.Jumlah) || 0;
+          b.incomeCount++;
+        } else if (t.Arus === "Pengeluaran") {
+          b.expense += Number(t.Jumlah) || 0;
+          b.expenseCount++;
+        }
       });
 
       const maxVal = Math.max(...spendValues, 100000);
+      const maxVal = Math.max(
+        ...buckets.map(b => {
+          if (mode === "income") return b.income;
+          if (mode === "compare") return Math.max(b.income, b.expense);
+          return b.expense;
+        }),
+        1
+      );
 
       dateList.forEach((date, index) => {
         const amount = spendValues[index];
         const pct = Math.min(100, Math.round((amount / maxVal) * 100));
         const dayLabel = labels[date.getDay()];
+      const peakExpense = buckets.reduce((best, cur) => (cur.expense > best.expense ? cur : best), buckets[0]);
+      const peakIncome = buckets.reduce((best, cur) => (cur.income > best.income ? cur : best), buckets[0]);
 
+      buckets.forEach(b => {
         const col = document.createElement("div");
         col.className = "flex-grow flex flex-col items-center gap-sm h-full justify-end group";
+        col.className = "flex-1 flex flex-col items-center gap-xs h-full justify-end group relative min-w-0";
 
         col.innerHTML = `
           <div class="absolute -top-6 bg-on-surface text-surface text-[10px] px-2 py-0.5 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10 whitespace-nowrap">
@@ -2596,8 +2936,70 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
           </div>
           <p class="text-label-sm text-on-surface-variant ${pct > 0 ? 'font-bold text-primary dark:text-on-primary-container' : ''}">${dayLabel}</p>
         `;
+        if (mode === "compare") {
+          const incPct = b.income > 0 ? Math.max(4, Math.min(100, Math.round((b.income / maxVal) * 100))) : 2;
+          const expPct = b.expense > 0 ? Math.max(4, Math.min(100, Math.round((b.expense / maxVal) * 100))) : 2;
+          const hasData = b.income > 0 || b.expense > 0;
+
+          col.innerHTML = `
+            <div class="absolute -top-12 left-1/2 -translate-x-1/2 bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-20 whitespace-nowrap flex flex-col gap-0.5">
+              <span class="font-bold">${b.full} (${periodLabel})</span>
+              <span class="text-green-400 font-semibold">Masuk: ${formatRupiah(b.income)} (${b.incomeCount}x)</span>
+              <span class="text-red-400 font-semibold">Keluar: ${formatRupiah(b.expense)} (${b.expenseCount}x)</span>
+            </div>
+            <div class="w-full flex justify-center items-end gap-1 h-44">
+              <div class="w-3 md:w-5 bg-primary dark:bg-primary-container rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110 ${b.income === 0 ? 'opacity-25' : ''}" style="height: ${incPct}%;"></div>
+              <div class="w-3 md:w-5 bg-error rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110 ${b.expense === 0 ? 'opacity-25' : ''}" style="height: ${expPct}%;"></div>
+            </div>
+            <p class="text-label-sm ${hasData ? 'font-bold text-on-surface' : 'text-on-surface-variant'}">${b.short}</p>
+          `;
+        } else {
+          const val = mode === "income" ? b.income : b.expense;
+          const count = mode === "income" ? b.incomeCount : b.expenseCount;
+          const isPeak = val > 0 && ((mode === "income" && b.full === peakIncome.full) || (mode === "expense" && b.full === peakExpense.full));
+          const pct = val > 0 ? Math.max(4, Math.min(100, Math.round((val / maxVal) * 100))) : 2;
+          const barColor = mode === "income"
+            ? (isPeak ? "bg-primary dark:bg-primary-container ring-2 ring-primary/30" : "bg-primary/80 dark:bg-primary-container/80")
+            : (isPeak ? "bg-error ring-2 ring-error/30" : "bg-primary dark:bg-primary-container");
+
+          col.innerHTML = `
+            <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-20 whitespace-nowrap text-center">
+              <div class="font-bold">${b.full} (${periodLabel})</div>
+              <div>${formatRupiah(val)} • ${count}x</div>
+            </div>
+            <span class="text-[9px] md:text-[10px] font-semibold ${val > 0 ? (isPeak && mode === 'expense' ? 'text-error font-bold' : 'text-on-surface-variant') : 'text-outline-variant/60'} truncate max-w-full">
+              ${val > 0 ? formatCompactRupiah(val) : '-'}
+            </span>
+            <div class="w-full flex justify-center items-end h-40">
+              <div class="w-7 md:w-11 ${barColor} rounded-t-md transition-all duration-500 shadow-sm group-hover:brightness-110 ${val === 0 ? 'opacity-25' : ''}" style="height: ${pct}%;"></div>
+            </div>
+            <p class="text-label-sm ${val > 0 ? (isPeak && mode === 'expense' ? 'font-bold text-error' : 'font-bold text-primary dark:text-on-primary-container') : 'text-on-surface-variant'}">${b.short}</p>
+          `;
+        }
         container.appendChild(col);
       });
+
+      if (insightEl) {
+        const legendHtml = mode === "compare"
+          ? `<div class="flex items-center gap-md">
+               <span class="inline-flex items-center gap-xs"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span>Pemasukan</span>
+               <span class="inline-flex items-center gap-xs"><span class="w-2.5 h-2.5 rounded-full bg-error"></span>Pengeluaran</span>
+             </div>`
+          : "";
+
+        const topExpText = peakExpense.expense > 0
+          ? `<span class="inline-flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-error"></span>Pengeluaran tertinggi: <strong class="text-error">${peakExpense.full}</strong> (${formatRupiah(peakExpense.expense)})</span>`
+          : `<span>Belum ada pengeluaran pada periode ini</span>`;
+
+        const topIncText = peakIncome.income > 0
+          ? `<span class="inline-flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-primary"></span>Pemasukan tertinggi: <strong class="text-primary dark:text-on-primary-container">${peakIncome.full}</strong> (${formatRupiah(peakIncome.income)})</span>`
+          : "";
+
+        insightEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-md">${topExpText}${topIncText ? `<span class="hidden sm:inline text-outline-variant">•</span>${topIncText}` : ""}</div>
+          ${legendHtml}
+        `;
+      }
     }
 
     // ==================== TRANSACTIONS COMPONENT ====================
@@ -2626,6 +3028,8 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       const search = document.getElementById("tx-search").value.toLowerCase();
       const type = document.getElementById("tx-filter-type").value;
       const category = document.getElementById("tx-filter-category").value;
+      const yearEl = document.getElementById("tx-filter-year");
+      const year = yearEl ? yearEl.value : "all";
 
       filteredTxList = state.transactions.filter(t => {
         const matchesSearch = t.Keterangan.toLowerCase().includes(search) ||
@@ -2633,11 +3037,15 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
           t.Jumlah.toString().includes(search);
         const matchesType = type === "Semua" || t.Tipe === type;
         const matchesCategory = category === "Semua" || t.Kategori === category;
+        const parsed = parseTransactionDate(t.Tanggal);
+        const matchesYear = year === "all" || (parsed && parsed.year === Number(year));
 
         return matchesSearch && matchesType && matchesCategory;
+        return matchesSearch && matchesType && matchesCategory && matchesYear;
       });
 
       filteredTxList.sort((a, b) => new Date(b.Tanggal) - new Date(a.Tanggal));
+      filteredTxList.sort((a, b) => (parseTransactionDate(b.Tanggal)?.date || 0) - (parseTransactionDate(a.Tanggal)?.date || 0));
 
       if (shouldRender) {
         currentTxPage = 1;
@@ -2866,6 +3274,16 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
     // ==================== REPORTS/STATISTICS VIEW ====================
     function renderReports() {
       const { totalIncome, totalExpense } = calculateStats();
+      const periodTxs = filterTransactionsByPeriod(state.transactions);
+      const isFiltered = (state.period?.year && state.period.year !== "all") || (state.period?.month && state.period.month !== "all");
+      const periodLabel = getPeriodLabel();
+
+      const { totalIncome, totalExpense } = calculateStats(periodTxs);
+
+      const repIncLbl = document.getElementById("report-income-label");
+      const repExpLbl = document.getElementById("report-expense-label");
+      if (repIncLbl) repIncLbl.innerText = isFiltered ? `Total Pemasukan (${periodLabel})` : "Total Pemasukan";
+      if (repExpLbl) repExpLbl.innerText = isFiltered ? `Total Pengeluaran (${periodLabel})` : "Total Pengeluaran";
 
       document.getElementById("report-total-income").innerText = formatRupiah(totalIncome);
       document.getElementById("report-total-expense").innerText = formatRupiah(totalExpense);
@@ -2874,24 +3292,33 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       document.getElementById("report-savings-rate").innerText = `${savingsRate}%`;
       document.getElementById("report-savings-rate-bar").style.width = `${savingsRate}%`;
 
+      renderYearlySummaryTable();
       renderMultiMonthChart();
 
       const totalExpenseExp = state.transactions
+      const totalExpenseActual = periodTxs
         .filter(t => t.Arus === "Pengeluaran")
         .reduce((sum, t) => sum + t.Jumlah, 0) || 1;
+        .reduce((sum, t) => sum + t.Jumlah, 0);
+      const totalExpenseExp = totalExpenseActual || 1;
 
       const primaryOwner = (state.settings.fundOwners.find(o => o.isUtama) || { name: "Mas Panji (Pribadi)" }).name;
       const spentPribadi = state.transactions
+      const spentPribadi = periodTxs
         .filter(t => t.Arus === "Pengeluaran" && t.Tipe === primaryOwner)
         .reduce((sum, t) => sum + t.Jumlah, 0);
       const spentTitipan = state.transactions
+      const spentTitipan = periodTxs
         .filter(t => t.Arus === "Pengeluaran" && t.Tipe !== primaryOwner)
         .reduce((sum, t) => sum + t.Jumlah, 0);
 
       const pctPribadi = Math.round((spentPribadi / totalExpenseExp) * 100);
       const pctTitipan = Math.round((spentTitipan / totalExpenseExp) * 100);
+      const pctPribadi = totalExpenseActual > 0 ? Math.round((spentPribadi / totalExpenseExp) * 100) : 0;
+      const pctTitipan = totalExpenseActual > 0 ? Math.round((spentTitipan / totalExpenseExp) * 100) : 0;
 
       document.getElementById("donut-total-val").innerText = formatRupiah(totalExpenseExp);
+      document.getElementById("donut-total-val").innerText = formatRupiah(totalExpenseActual);
 
       const circPribadi = document.getElementById("donut-pribadi");
       const circTitipan = document.getElementById("donut-titipan");
@@ -2910,6 +3337,7 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
       const sortedBudgets = [...state.budgets].map(b => {
         const spent = state.transactions
+        const spent = periodTxs
           .filter(t => t.Kategori === b.Kategori && t.Arus === "Pengeluaran")
           .reduce((sum, t) => sum + t.Jumlah, 0);
         return { ...b, spent };
@@ -2957,12 +3385,65 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       });
     }
 
+    function renderYearlySummaryTable() {
+      const tbody = document.getElementById("yearly-summary-table");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      const years = getAvailableYears();
+      const activeYear = state.period?.year || "all";
+
+      if (years.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-lg text-center text-xs text-on-surface-variant">Belum ada data transaksi</td></tr>`;
+        return;
+      }
+
+      years.forEach(y => {
+        const yearTxs = state.transactions.filter(t => {
+          const parsed = parseTransactionDate(t.Tanggal);
+          return parsed && parsed.year === y;
+        });
+
+        const income = yearTxs
+          .filter(t => t.Arus === "Pemasukan")
+          .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
+        const expense = yearTxs
+          .filter(t => t.Arus === "Pengeluaran")
+          .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
+        const net = income - expense;
+        const rate = income > 0 ? Math.max(0, Math.round((net / income) * 100)) : 0;
+        const isSelected = activeYear === String(y);
+
+        const row = document.createElement("tr");
+        row.className = `cursor-pointer transition-colors ${isSelected ? 'bg-primary-container/25 dark:bg-primary-container/20' : 'hover:bg-surface-container-low dark:hover:bg-surface'}`;
+        row.onclick = () => setPeriodFilter(String(y), "all");
+
+        row.innerHTML = `
+          <td class="px-lg py-md font-bold text-body-md text-on-surface whitespace-nowrap">
+            <div class="flex items-center gap-xs">
+              <span>${y}</span>
+              ${isSelected ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary text-on-primary">Aktif</span>' : ''}
+            </div>
+          </td>
+          <td class="px-lg py-md text-body-md text-on-surface-variant tabular-nums">${yearTxs.length}x</td>
+          <td class="px-lg py-md font-bold text-body-md tabular-nums text-primary dark:text-on-primary-container">${formatRupiah(income)}</td>
+          <td class="px-lg py-md font-bold text-body-md tabular-nums text-error">${formatRupiah(expense)}</td>
+          <td class="px-lg py-md font-bold text-body-md tabular-nums ${net >= 0 ? 'text-primary dark:text-on-primary-container' : 'text-error'}">${net >= 0 ? '+' : ''}${formatRupiah(net)}</td>
+          <td class="px-lg py-md text-body-md font-semibold tabular-nums text-on-surface">${rate}%</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
     function renderMultiMonthChart() {
       const container = document.getElementById("multi-month-chart");
+      const titleEl = document.getElementById("multi-month-chart-title");
       container.innerHTML = "";
 
       const months = [];
       const mNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const selectedYear = state.period?.year || "all";
+      const selectedMonth = state.period?.month || "all";
 
       for (let i = 3; i >= 0; i--) {
         const d = new Date();
@@ -2972,6 +3453,28 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
           year: d.getFullYear(),
           label: `${mNames[d.getMonth()]} ${d.getFullYear().toString().substring(2)}`
         });
+      if (selectedYear !== "all") {
+        const yNum = Number(selectedYear);
+        if (titleEl) titleEl.innerText = `Pemasukan vs Pengeluaran Bulanan (${yNum})`;
+        for (let m = 0; m < 12; m++) {
+          months.push({
+            month: m,
+            year: yNum,
+            label: mNames[m]
+          });
+        }
+      } else {
+        if (titleEl) titleEl.innerText = "Pemasukan vs Pengeluaran (6 Bulan Terakhir)";
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(1);
+          d.setMonth(d.getMonth() - i);
+          months.push({
+            month: d.getMonth(),
+            year: d.getFullYear(),
+            label: `${mNames[d.getMonth()]} ${d.getFullYear().toString().substring(2)}`
+          });
+        }
       }
 
       const chartData = months.map(m => {
@@ -2979,40 +3482,58 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
           .filter(t => {
             const d = new Date(t.Tanggal);
             return d.getMonth() === m.month && d.getFullYear() === m.year && t.Arus === "Pemasukan";
+            const parsed = parseTransactionDate(t.Tanggal);
+            return parsed && parsed.month === m.month && parsed.year === m.year && t.Arus === "Pemasukan";
           })
           .reduce((sum, t) => sum + t.Jumlah, 0);
+          .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
 
         const expense = state.transactions
           .filter(t => {
             const d = new Date(t.Tanggal);
             return d.getMonth() === m.month && d.getFullYear() === m.year && t.Arus === "Pengeluaran";
+            const parsed = parseTransactionDate(t.Tanggal);
+            return parsed && parsed.month === m.month && parsed.year === m.year && t.Arus === "Pengeluaran";
           })
           .reduce((sum, t) => sum + t.Jumlah, 0);
+          .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
 
         return { ...m, income, expense };
       });
 
       const maxVal = Math.max(...chartData.map(d => Math.max(d.income, d.expense)), 100000);
+      const barWidthClass = months.length > 6 ? "w-2.5 md:w-3" : "w-[16px] md:w-[18px]";
 
       chartData.forEach(data => {
         const incPct = Math.min(100, Math.round((data.income / maxVal) * 100));
         const expPct = Math.min(100, Math.round((data.expense / maxVal) * 100));
+        const incPct = data.income > 0 ? Math.max(4, Math.min(100, Math.round((data.income / maxVal) * 100))) : 2;
+        const expPct = data.expense > 0 ? Math.max(4, Math.min(100, Math.round((data.expense / maxVal) * 100))) : 2;
+        const isHighlightedMonth = selectedMonth !== "all" && Number(selectedMonth) === data.month;
 
         const col = document.createElement("div");
         col.className = "flex-grow flex flex-col items-center gap-sm h-full justify-end group relative";
+        col.className = `flex-1 min-w-[28px] flex flex-col items-center gap-sm h-full justify-end group relative ${isHighlightedMonth ? 'bg-primary-container/20 rounded-lg px-0.5' : ''}`;
 
         col.innerHTML = `
           <div class="absolute -top-10 bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10 whitespace-nowrap flex flex-col gap-0.5">
             <span class="text-green-500 font-bold">Masuk: ${formatRupiah(data.income)}</span>
+          <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-20 whitespace-nowrap flex flex-col gap-0.5">
+            <span class="font-bold">${data.label}</span>
+            <span class="text-green-400 font-bold">Masuk: ${formatRupiah(data.income)}</span>
             <span class="text-red-400 font-bold">Keluar: ${formatRupiah(data.expense)}</span>
           </div>
           <div class="w-full flex justify-center items-end gap-1.5 h-48">
             <div class="w-[18px] bg-primary dark:bg-primary-container rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110" style="height: ${Math.max(2, incPct)}%;">
+          <div class="w-full flex justify-center items-end gap-0.5 md:gap-1 h-44">
+            <div class="${barWidthClass} bg-primary dark:bg-primary-container rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110 ${data.income === 0 ? 'opacity-25' : ''}" style="height: ${incPct}%;">
             </div>
             <div class="w-[18px] bg-error rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110" style="height: ${Math.max(2, expPct)}%;">
+            <div class="${barWidthClass} bg-error rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110 ${data.expense === 0 ? 'opacity-25' : ''}" style="height: ${expPct}%;">
             </div>
           </div>
           <span class="font-bold text-label-sm text-on-surface-variant group-hover:text-on-surface transition-colors">${data.label}</span>
+          <span class="font-bold text-[10px] md:text-label-sm ${isHighlightedMonth ? 'text-primary' : 'text-on-surface-variant'} group-hover:text-on-surface transition-colors">${data.label}</span>
         `;
         container.appendChild(col);
       });
@@ -3441,23 +3962,32 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
     // ==================== EXTRA UTILITIES & FORMATTING ====================
     function calculateStats() {
+    function calculateStats(transactionsList = state.transactions) {
       const primaryOwner = (state.settings.fundOwners.find(o => o.isUtama) || { name: "Mas Panji (Pribadi)" }).name;
 
       const incPribadi = state.transactions
+      const incPribadi = transactionsList
         .filter(t => t.Arus === "Pemasukan" && t.Tipe === primaryOwner)
         .reduce((sum, t) => sum + t.Jumlah, 0);
       const expPribadi = state.transactions
+        .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
+      const expPribadi = transactionsList
         .filter(t => t.Arus === "Pengeluaran" && t.Tipe === primaryOwner)
         .reduce((sum, t) => sum + t.Jumlah, 0);
+        .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
 
       const netWorth = incPribadi - expPribadi;
 
       const totalInc = state.transactions
+      const totalInc = transactionsList
         .filter(t => t.Arus === "Pemasukan")
         .reduce((sum, t) => sum + t.Jumlah, 0);
       const totalExp = state.transactions
+        .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
+      const totalExp = transactionsList
         .filter(t => t.Arus === "Pengeluaran")
         .reduce((sum, t) => sum + t.Jumlah, 0);
+        .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
 
       const totalBalance = totalInc - totalExp;
 
@@ -3465,13 +3995,26 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       const totalExpense = totalExp;
 
       const titipanBalance = state.transactions
+      const titipanBalance = transactionsList
         .filter(t => t.Tipe !== primaryOwner && t.Arus === "Pemasukan")
         .reduce((sum, t) => sum + t.Jumlah, 0) -
         state.transactions
+        .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0) -
+        transactionsList
           .filter(t => t.Tipe !== primaryOwner && t.Arus === "Pengeluaran")
           .reduce((sum, t) => sum + t.Jumlah, 0);
+          .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
 
       return { netWorth, totalBalance, totalIncome, totalExpense, titipanBalance };
+    }
+
+    function formatCompactRupiah(number) {
+      const abs = Math.abs(number);
+      const sign = number < 0 ? "-" : "";
+      if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",")}M`;
+      if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1).replace(/\.0$/, "").replace(".", ",")}jt`;
+      if (abs >= 1_000) return `${sign}${Math.round(abs / 1_000)}rb`;
+      return `${sign}${abs}`;
     }
 
     function getHighestExpenseCategory() {
@@ -3996,6 +4539,8 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
     window.nextTxPage = nextTxPage;
     window.filterTransactions = filterTransactions;
     window.setTxArus = setTxArus;
+    window.setPeriodFilter = setPeriodFilter;
+    window.setWeekdayChartMode = setWeekdayChartMode;
 
     // Registry Window Exports
     window.setThemeMode = setThemeMode;
