@@ -581,7 +581,7 @@
             <div>
               <span class="material-symbols-outlined text-secondary text-[40px] mb-1">account_balance_wallet</span>
               <p class="text-body-md font-bold text-on-surface">Kesehatan Anggaran</p>
-              <p class="text-label-sm text-on-surface-variant mt-xs">Total Pengeluaran / Limit Total</p>
+              <p id="dashboard-budget-period-sub" class="text-label-sm text-on-surface-variant mt-xs">Pengeluaran Bulan Ini / Limit Bulanan</p>
             </div>
 
             <div class="w-full bg-outline-variant/30 h-2.5 rounded-full mt-2 overflow-hidden">
@@ -782,11 +782,34 @@
       <!-- ==================== VIEW: BUDGETS ==================== -->
       <div id="view-budgets" class="view-tab space-y-2xl hidden">
         <!-- Header -->
-        <header class="flex justify-between items-end">
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-md">
           <div>
             <h2 class="font-bold text-headline-lg text-on-surface mb-xs">Ringkasan Anggaran</h2>
             <p class="text-body-md text-on-surface-variant">Pantau pengeluaran bulanan Anda agar tetap dalam jalur
               hemat.</p>
+          </div>
+          <div
+            class="flex flex-wrap items-center gap-xs bg-surface-container dark:bg-surface px-md py-xs rounded-full border border-outline-variant/30 select-none self-start md:self-auto">
+            <span class="material-symbols-outlined text-primary text-[20px] mr-xs">calendar_month</span>
+            <select id="budget-period-month" onchange="setBudgetPeriodFilter(null, this.value)"
+              class="bg-transparent border-none py-1 pr-6 pl-0 focus:ring-0 text-label-md font-bold text-on-surface cursor-pointer">
+              <option value="0">Januari</option>
+              <option value="1">Februari</option>
+              <option value="2">Maret</option>
+              <option value="3">April</option>
+              <option value="4">Mei</option>
+              <option value="5">Juni</option>
+              <option value="6">Juli</option>
+              <option value="7">Agustus</option>
+              <option value="8">September</option>
+              <option value="9">Oktober</option>
+              <option value="10">November</option>
+              <option value="11">Desember</option>
+            </select>
+            <span class="text-outline-variant/60">•</span>
+            <select id="budget-period-year" onchange="setBudgetPeriodFilter(this.value, null)"
+              class="bg-transparent border-none py-1 pr-6 pl-0 focus:ring-0 text-label-md font-bold text-on-surface cursor-pointer">
+            </select>
           </div>
         </header>
 
@@ -816,7 +839,7 @@
           <div
             class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/30 p-lg rounded-xl flex flex-col justify-between shadow-sm h-48">
             <div class="space-y-xs">
-              <p class="text-label-md text-on-surface-variant font-medium">Total Batas Anggaran</p>
+              <p id="budget-total-limit-label" class="text-label-md text-on-surface-variant font-medium">Total Batas Anggaran Bulanan</p>
               <p id="budget-total-limit" class="text-headline-sm font-bold text-on-surface">Rp 0</p>
             </div>
             <div class="space-y-sm">
@@ -834,7 +857,7 @@
 
         <!-- Budget Categories list -->
         <div>
-          <h3 class="text-headline-sm font-bold text-on-surface mb-lg">Batas Kategori Bulanan</h3>
+          <h3 id="budget-categories-title" class="text-headline-sm font-bold text-on-surface mb-lg">Batas Kategori Bulanan</h3>
           <div id="budget-categories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
             <!-- Dynamically populated budget category cards -->
             <!-- Add New Budget Category Button Card is placed last -->
@@ -1910,6 +1933,10 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
         year: "all",
         month: "all"
       },
+      budgetPeriod: {
+        year: String(new Date().getFullYear()),
+        month: String(new Date().getMonth())
+      },
       weekdayChartMode: "expense",
       isAuthenticated: false,
       currentUid: null   // Firebase UID untuk menyimpan data per-akun
@@ -1949,6 +1976,15 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
           state.period = {
             year: parsed.period?.year || "all",
             month: parsed.period?.month || "all"
+          };
+          const nowDate = new Date();
+          state.budgetPeriod = {
+            year: parsed.budgetPeriod?.year && parsed.budgetPeriod.year !== "all"
+              ? String(parsed.budgetPeriod.year)
+              : String(nowDate.getFullYear()),
+            month: parsed.budgetPeriod?.month !== undefined && parsed.budgetPeriod.month !== "all"
+              ? String(parsed.budgetPeriod.month)
+              : String(nowDate.getMonth())
           };
           state.weekdayChartMode = parsed.weekdayChartMode || "expense";
           // Pastikan currentUid tidak dimuat dari localStorage (harus dari Firebase Auth)
@@ -2555,6 +2591,49 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
         });
         txYearSel.value = Array.from(txYearSel.options).some(o => o.value === currentVal) ? currentVal : "all";
       }
+
+      const nowDate = new Date();
+      if (!state.budgetPeriod || state.budgetPeriod.year === "all" || state.budgetPeriod.month === "all") {
+        state.budgetPeriod = {
+          year: String(nowDate.getFullYear()),
+          month: String(nowDate.getMonth())
+        };
+      }
+
+      const budgetYearSel = document.getElementById("budget-period-year");
+      if (budgetYearSel) {
+        budgetYearSel.innerHTML = "";
+        years.forEach(y => {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.innerText = String(y);
+          budgetYearSel.appendChild(opt);
+        });
+        budgetYearSel.value = Array.from(budgetYearSel.options).some(o => o.value === state.budgetPeriod.year)
+          ? state.budgetPeriod.year
+          : String(nowDate.getFullYear());
+      }
+
+      const budgetMonthSel = document.getElementById("budget-period-month");
+      if (budgetMonthSel) {
+        budgetMonthSel.value = Array.from(budgetMonthSel.options).some(o => o.value === state.budgetPeriod.month)
+          ? state.budgetPeriod.month
+          : String(nowDate.getMonth());
+      }
+    }
+
+    function setBudgetPeriodFilter(year, month) {
+      const nowDate = new Date();
+      if (!state.budgetPeriod) {
+        state.budgetPeriod = {
+          year: String(nowDate.getFullYear()),
+          month: String(nowDate.getMonth())
+        };
+      }
+      if (year !== null && year !== undefined) state.budgetPeriod.year = String(year);
+      if (month !== null && month !== undefined) state.budgetPeriod.month = String(month);
+      saveStateLocally();
+      renderBudgets();
     }
 
     function setPeriodFilter(year, month) {
@@ -2612,8 +2691,24 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       const savingsRate = totalIncome > 0 ? Math.max(0, Math.round(((totalIncome - totalExpense) / totalIncome) * 100)) : 0;
       document.getElementById("saving-rate-percentage").innerText = `Savings Rate: ${savingsRate}%`;
 
+      const nowDate = new Date();
+      const budgetCheckPeriod = (state.period?.year !== "all" && state.period?.month !== "all")
+        ? state.period
+        : {
+            year: state.period?.year !== "all" ? state.period.year : String(nowDate.getFullYear()),
+            month: String(nowDate.getMonth())
+          };
+      const budgetCheckTxs = filterTransactionsByPeriod(state.transactions, budgetCheckPeriod);
+      const monthlyBudgetExpense = calculateStats(budgetCheckTxs).totalExpense;
+      const budgetCheckLabel = getPeriodLabel(budgetCheckPeriod);
+
+      const budgetSubEl = document.getElementById("dashboard-budget-period-sub");
+      if (budgetSubEl) {
+        budgetSubEl.innerText = `Pengeluaran ${budgetCheckLabel} / Limit Bulanan`;
+      }
+
       const totalLimit = state.budgets.reduce((sum, b) => sum + b.Limit, 0);
-      const ratio = totalLimit > 0 ? Math.min(100, Math.round((totalExpense / totalLimit) * 100)) : 0;
+      const ratio = totalLimit > 0 ? Math.min(100, Math.round((monthlyBudgetExpense / totalLimit) * 100)) : 0;
 
       const bar = document.getElementById("total-budget-progress-bar");
       bar.style.width = `${ratio}%`;
@@ -2627,7 +2722,7 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       }
 
       document.getElementById("total-budget-percentage-text").innerText = `${ratio}% terpakai`;
-      document.getElementById("total-budget-rem-text").innerText = `Sisa Limit: ${formatRupiah(Math.max(0, totalLimit - totalExpense))}`;
+      document.getElementById("total-budget-rem-text").innerText = `Sisa Limit: ${formatRupiah(Math.max(0, totalLimit - monthlyBudgetExpense))}`;
 
       renderWeeklySpendChart();
 
@@ -3090,21 +3185,38 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       const grid = document.getElementById("budget-categories-grid");
       grid.innerHTML = "";
 
-      const { totalExpense } = calculateStats();
+      const nowDate = new Date();
+      const activeBudgetPeriod = {
+        year: state.budgetPeriod?.year && state.budgetPeriod.year !== "all"
+          ? String(state.budgetPeriod.year)
+          : String(nowDate.getFullYear()),
+        month: state.budgetPeriod?.month !== undefined && state.budgetPeriod.month !== "all"
+          ? String(state.budgetPeriod.month)
+          : String(nowDate.getMonth())
+      };
+      const budgetLabel = getPeriodLabel(activeBudgetPeriod);
+      const monthlyTxs = filterTransactionsByPeriod(state.transactions, activeBudgetPeriod);
+
+      const limitLabelEl = document.getElementById("budget-total-limit-label");
+      if (limitLabelEl) limitLabelEl.innerText = `Total Batas Anggaran (${budgetLabel})`;
+      const catTitleEl = document.getElementById("budget-categories-title");
+      if (catTitleEl) catTitleEl.innerText = `Batas Kategori Bulanan • ${budgetLabel}`;
+
+      const { totalExpense } = calculateStats(monthlyTxs);
       const totalLimit = state.budgets.reduce((sum, b) => sum + b.Limit, 0);
 
       const primaryOwner = (state.settings.fundOwners.find(o => o.isUtama) || { name: "Mas Panji (Pribadi)" }).name;
 
-      const spentPribadi = state.transactions
+      const spentPribadi = monthlyTxs
         .filter(t => t.Arus === "Pengeluaran" && t.Tipe === primaryOwner)
-        .reduce((sum, t) => sum + t.Jumlah, 0);
+        .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
       const limitPribadi = state.budgets
         .filter(b => b.Tipe === primaryOwner)
         .reduce((sum, b) => sum + b.Limit, 0);
 
-      const spentTitipan = state.transactions
+      const spentTitipan = monthlyTxs
         .filter(t => t.Arus === "Pengeluaran" && t.Tipe !== primaryOwner)
-        .reduce((sum, t) => sum + t.Jumlah, 0);
+        .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
       const limitTitipan = state.budgets
         .filter(b => b.Tipe !== primaryOwner)
         .reduce((sum, b) => sum + b.Limit, 0);
@@ -3121,9 +3233,9 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       document.getElementById("budget-spent-sub").innerText = `Sisa: ${formatRupiah(Math.max(0, totalLimit - totalExpense))}`;
 
       state.budgets.forEach(b => {
-        const spent = state.transactions
+        const spent = monthlyTxs
           .filter(t => t.Kategori === b.Kategori && t.Arus === "Pengeluaran")
-          .reduce((sum, t) => sum + t.Jumlah, 0);
+          .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
 
         const pct = b.Limit > 0 ? Math.min(100, Math.round((spent / b.Limit) * 100)) : 0;
         const icon = categoryIcons[b.Kategori] || "account_balance_wallet";
@@ -3193,21 +3305,21 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       `;
       grid.appendChild(addCard);
 
-      renderCerdasTips(totalExpense);
+      renderCerdasTips(totalExpense, monthlyTxs, budgetLabel);
     }
 
-    function renderCerdasTips(totalExpense) {
+    function renderCerdasTips(totalExpense, monthlyTxs = state.transactions, budgetLabel = "bulan ini") {
       const tipText = document.getElementById("budget-tip-desc");
-      if (state.transactions.length < 3) {
-        tipText.innerText = "Data transaksi Anda belum cukup untuk memberikan tips yang dipersonalisasi. Tambah beberapa transaksi untuk melihat analisis cerdas.";
+      if (monthlyTxs.length < 1) {
+        tipText.innerText = `Belum ada data transaksi pada periode ${budgetLabel}. Tambah transaksi untuk melihat analisis cerdas bulanan.`;
         return;
       }
 
-      const highCategory = getHighestExpenseCategory();
+      const highCategory = getHighestExpenseCategory(monthlyTxs);
       if (highCategory && highCategory.total > 0) {
-        tipText.innerHTML = `Pengeluaran terbesar Anda bulan ini dialokasikan pada kategori <strong class="text-primary font-bold dark:text-on-primary-container">${highCategory.kategori}</strong> dengan total <strong class="text-error font-bold">${formatRupiah(highCategory.total)}</strong>. Mengurangi pengeluaran di bagian ini hingga 10% dapat menghemat saldo Anda sebesar <strong>${formatRupiah(Math.round(highCategory.total * 0.1))}</strong>.`;
+        tipText.innerHTML = `Pengeluaran terbesar Anda pada <strong class="text-on-surface">${budgetLabel}</strong> dialokasikan pada kategori <strong class="text-primary font-bold dark:text-on-primary-container">${highCategory.kategori}</strong> dengan total <strong class="text-error font-bold">${formatRupiah(highCategory.total)}</strong>. Mengurangi pengeluaran di bagian ini hingga 10% dapat menghemat saldo Anda sebesar <strong>${formatRupiah(Math.round(highCategory.total * 0.1))}</strong>.`;
       } else {
-        tipText.innerText = "Keuangan Anda terlihat sangat stabil. Tetap pertahankan pengeluaran Anda di bawah 80% dari total anggaran bulanan.";
+        tipText.innerText = `Keuangan Anda pada ${budgetLabel} terlihat stabil tanpa pengeluaran berlebih. Tetap pertahankan di bawah 80% dari total anggaran bulanan.`;
       }
     }
 
@@ -3938,12 +4050,12 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       return `${sign}${abs}`;
     }
 
-    function getHighestExpenseCategory() {
+    function getHighestExpenseCategory(transactionsList = state.transactions) {
       const grouped = {};
-      state.transactions
+      transactionsList
         .filter(t => t.Arus === "Pengeluaran")
         .forEach(t => {
-          grouped[t.Kategori] = (grouped[t.Kategori] || 0) + t.Jumlah;
+          grouped[t.Kategori] = (grouped[t.Kategori] || 0) + (Number(t.Jumlah) || 0);
         });
 
       let highestCat = "";
@@ -4461,6 +4573,7 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
     window.filterTransactions = filterTransactions;
     window.setTxArus = setTxArus;
     window.setPeriodFilter = setPeriodFilter;
+    window.setBudgetPeriodFilter = setBudgetPeriodFilter;
     window.setWeekdayChartMode = setWeekdayChartMode;
 
     // Registry Window Exports
