@@ -238,7 +238,7 @@
 
   <!-- ==================== LOCK SCREEN VIEW ==================== -->
   <div id="lock-screen"
-    class="bg-mesh min-h-screen flex flex-col z-[100] fixed inset-0 transition-transform duration-500">
+    class="bg-mesh min-h-screen flex flex-col z-[100] fixed inset-0 overflow-y-auto transition-transform duration-500">
     <header
       class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-16 border-b border-outline-variant/30">
       <div class="flex items-center gap-sm">
@@ -282,66 +282,285 @@
           </div>
         </section>
 
-        <!-- Login Card -->
+        <!-- Login / Sign Up Card -->
         <section class="flex justify-center md:justify-end">
-          <div
-            class="bg-white dark:bg-inverse-surface border border-outline-variant/50 w-full max-w-[440px] p-xl rounded-xl shadow-lg transition-all">
-            <div class="flex flex-col items-center mb-xl text-center">
+          <div id="auth-card"
+            class="bg-white dark:bg-inverse-surface border border-outline-variant/50 w-full max-w-[480px] p-xl rounded-xl shadow-lg transition-all">
+            <div class="flex flex-col items-center mb-lg text-center">
               <img id="login-logo" alt="Atur Uang Logo"
-                class="h-20 w-auto mb-md rounded-xl shadow-sm border border-outline-variant/20" src="favicon.png">
-              <h2 class="text-headline-md font-bold text-on-background dark:text-inverse-on-surface">Selamat Datang
+                class="h-16 w-auto mb-sm rounded-xl shadow-sm border border-outline-variant/20" src="favicon.png">
+              <h2 id="auth-heading" class="text-headline-md font-bold text-on-background dark:text-inverse-on-surface">Selamat Datang
                 Kembali</h2>
-              <p class="text-body-sm text-on-surface-variant mt-xs">Silakan masuk untuk mengelola uang Anda</p>
+              <p id="auth-subheading" class="text-body-sm text-on-surface-variant mt-xs">Silakan masuk untuk mengelola uang Anda</p>
             </div>
 
-            <form onsubmit="handleLogin(event)" class="space-y-lg">
-              <!-- Email Input -->
-              <div class="space-y-xs">
-                <label class="text-label-sm font-semibold text-on-surface-variant block" for="login-email">Email
-                  Terdaftar / Kolaborator</label>
-                <div class="relative group">
-                  <span
-                    class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] transition-colors group-focus-within:text-primary">person</span>
-                  <input
-                    class="w-full pl-[48px] pr-md py-md bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded transition-all text-body-md text-on-surface placeholder:text-outline-variant/60"
-                    id="login-email" name="email" placeholder="panji.newbie@gmail.com" required type="email"
-                    value="panji.newbie@gmail.com">
-                </div>
-              </div>
-
-              <!-- Password / PIN Input -->
-              <div class="space-y-xs">
-                <label class="text-label-sm font-semibold text-on-surface-variant block" for="login-pin">Kata Sandi
-                  Akun</label>
-                <div class="relative group">
-                  <span
-                    class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] transition-colors group-focus-within:text-primary">lock</span>
-                  <input
-                    class="w-full pl-[48px] pr-md py-md bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded transition-all text-body-md text-on-surface placeholder:text-outline-variant/60"
-                    id="login-pin" name="pin" placeholder="••••••••" required type="password">
-                  <button type="button" onclick="togglePinVisibility()"
-                    class="material-symbols-outlined absolute right-md top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface">visibility</button>
-                </div>
-                <p id="login-error" class="text-error text-label-sm hidden font-medium mt-1"></p>
-              </div>
-
-              <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                  <input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary" id="remember"
-                    name="remember" type="checkbox" checked>
-                  <label class="ml-sm text-body-sm text-on-surface-variant" for="remember">Ingat Saya</label>
-                </div>
-                <span class="text-label-sm text-on-surface-variant">Utama: <strong
-                    class="text-primary">panji.newbie@gmail.com</strong></span>
-              </div>
-
-              <button
-                class="w-full bg-primary text-on-primary dark:bg-primary-container dark:text-on-primary-container py-md rounded-lg font-bold hover:opacity-90 transition-all shadow-sm flex justify-center items-center gap-sm active:scale-95 duration-150"
-                type="submit">
-                Masuk Ke Aplikasi
-                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <!-- Auth Mode Switcher (Masuk / Daftar) -->
+            <div class="grid grid-cols-2 gap-xs p-1 mb-lg bg-surface-container-low dark:bg-surface-container rounded-xl border border-outline-variant/30">
+              <button type="button" id="tab-auth-login" onclick="switchAuthMode('login')"
+                class="py-sm px-md rounded-lg font-bold text-label-md bg-primary text-on-primary shadow-sm transition-all">
+                Masuk
               </button>
-            </form>
+              <button type="button" id="tab-auth-signup" onclick="switchAuthMode('signup')"
+                class="py-sm px-md rounded-lg font-bold text-label-md text-on-surface-variant hover:text-on-surface transition-all">
+                Daftar Akun
+              </button>
+            </div>
+
+            <!-- PANEL 1: LOGIN -->
+            <div id="auth-login-panel">
+              <form onsubmit="handleLogin(event)" class="space-y-lg">
+                <!-- Email Input -->
+                <div class="space-y-xs">
+                  <label class="text-label-sm font-semibold text-on-surface-variant block" for="login-email">Email
+                    Terdaftar / Kolaborator</label>
+                  <div class="relative group">
+                    <span
+                      class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] transition-colors group-focus-within:text-primary">person</span>
+                    <input
+                      class="w-full pl-[48px] pr-md py-md bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded transition-all text-body-md text-on-surface placeholder:text-outline-variant/60"
+                      id="login-email" name="email" placeholder="panji.newbie@gmail.com" required type="email"
+                      value="panji.newbie@gmail.com">
+                  </div>
+                </div>
+
+                <!-- Password / PIN Input -->
+                <div class="space-y-xs">
+                  <label class="text-label-sm font-semibold text-on-surface-variant block" for="login-pin">Kata Sandi
+                    Akun</label>
+                  <div class="relative group">
+                    <span
+                      class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] transition-colors group-focus-within:text-primary">lock</span>
+                    <input
+                      class="w-full pl-[48px] pr-md py-md bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded transition-all text-body-md text-on-surface placeholder:text-outline-variant/60"
+                      id="login-pin" name="pin" placeholder="••••••••" required type="password">
+                    <button type="button" onclick="togglePinVisibility()"
+                      class="material-symbols-outlined absolute right-md top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface">visibility</button>
+                  </div>
+                  <p id="login-error" class="text-error text-label-sm hidden font-medium mt-1"></p>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary" id="remember"
+                      name="remember" type="checkbox" checked>
+                    <label class="ml-sm text-body-sm text-on-surface-variant" for="remember">Ingat Saya</label>
+                  </div>
+                  <span class="text-label-sm text-on-surface-variant">Utama: <strong
+                      class="text-primary">panji.newbie@gmail.com</strong></span>
+                </div>
+
+                <button
+                  class="w-full bg-primary text-on-primary dark:bg-primary-container dark:text-on-primary-container py-md rounded-lg font-bold hover:opacity-90 transition-all shadow-sm flex justify-center items-center gap-sm active:scale-95 duration-150"
+                  type="submit">
+                  Masuk Ke Aplikasi
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+              </form>
+              <p class="text-center text-body-sm text-on-surface-variant mt-md">
+                Belum punya akun?
+                <button type="button" onclick="switchAuthMode('signup')"
+                  class="text-primary font-bold hover:underline">Daftar di sini</button>
+              </p>
+            </div>
+
+            <!-- PANEL 2: SIGN UP WIZARD -->
+            <div id="auth-signup-panel" class="hidden">
+              <!-- Stepper Progress -->
+              <div class="grid grid-cols-3 gap-xs mb-lg text-center">
+                <button type="button" id="signup-indicator-1" onclick="goToSignupStep(1)"
+                  class="p-xs rounded-lg border border-primary bg-primary/10 text-primary text-[11px] font-bold transition-all">
+                  1. Identitas &amp; Sheets
+                </button>
+                <button type="button" id="signup-indicator-2"
+                  class="p-xs rounded-lg border border-outline-variant/40 bg-surface-container-low text-on-surface-variant text-[11px] font-semibold transition-all">
+                  2. Cara Integrasi
+                </button>
+                <button type="button" id="signup-indicator-3"
+                  class="p-xs rounded-lg border border-outline-variant/40 bg-surface-container-low text-on-surface-variant text-[11px] font-semibold transition-all">
+                  3. API (Opsional)
+                </button>
+              </div>
+
+              <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-md" novalidate>
+                <!-- TAHAP 1: IDENTITAS & GOOGLE SHEETS -->
+                <div id="signup-step-1" class="space-y-md">
+                  <div class="space-y-xs">
+                    <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-name">Nama Lengkap <span class="text-error">*</span></label>
+                    <div class="relative group">
+                      <span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">badge</span>
+                      <input id="signup-name" type="text" required placeholder="Contoh: Budi Santoso"
+                        class="w-full pl-[48px] pr-md py-sm bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded text-body-md text-on-surface">
+                    </div>
+                  </div>
+
+                  <div class="space-y-xs">
+                    <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-email">Email <span class="text-error">*</span></label>
+                    <div class="relative group">
+                      <span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">mail</span>
+                      <input id="signup-email" type="email" required placeholder="nama@email.com"
+                        class="w-full pl-[48px] pr-md py-sm bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded text-body-md text-on-surface">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+                    <div class="space-y-xs">
+                      <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-password">Password <span class="text-error">*</span></label>
+                      <div class="relative">
+                        <span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">lock</span>
+                        <input id="signup-password" type="password" required minlength="6" placeholder="Min. 6 karakter"
+                          class="w-full pl-[38px] pr-9 py-sm bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded text-body-sm text-on-surface">
+                        <button type="button" onclick="toggleInputVisibility('signup-password', this)"
+                          class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-[18px]">visibility</button>
+                      </div>
+                    </div>
+
+                    <div class="space-y-xs">
+                      <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-password-confirm">Ulangi Password <span class="text-error">*</span></label>
+                      <div class="relative">
+                        <span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">lock_reset</span>
+                        <input id="signup-password-confirm" type="password" required minlength="6" placeholder="Ketik ulang password"
+                          class="w-full pl-[38px] pr-9 py-sm bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded text-body-sm text-on-surface">
+                        <button type="button" onclick="toggleInputVisibility('signup-password-confirm', this)"
+                          class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-[18px]">visibility</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-xs">
+                    <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-sheets-url">URL Google Apps Script <span class="text-error">*</span></label>
+                    <div class="relative">
+                      <span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">link</span>
+                      <input id="signup-sheets-url" type="url" required placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full pl-[48px] pr-md py-sm bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded text-xs text-on-surface">
+                    </div>
+                  </div>
+
+                  <div class="space-y-xs">
+                    <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-sheets-link">Link Google Spreadsheet <span class="text-error">*</span></label>
+                    <div class="relative">
+                      <span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">table_chart</span>
+                      <input id="signup-sheets-link" type="url" required placeholder="https://docs.google.com/spreadsheets/d/..."
+                        class="w-full pl-[48px] pr-md py-sm bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded text-xs text-on-surface">
+                    </div>
+                  </div>
+
+                  <p id="signup-step1-error" class="text-error text-label-sm hidden font-medium"></p>
+
+                  <button type="button" onclick="goToSignupStep(2)"
+                    class="w-full bg-primary text-on-primary py-md rounded-lg font-bold hover:opacity-90 transition-all shadow-sm flex justify-center items-center gap-sm">
+                    Lanjut: Cara Integrasi Google Sheets
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </button>
+                </div>
+
+                <!-- TAHAP 2: CARA INTEGRASI GOOGLE SHEETS -->
+                <div id="signup-step-2" class="hidden space-y-md">
+                  <div class="p-md rounded-xl bg-surface-container-low dark:bg-surface-container border border-outline-variant/40 space-y-sm text-body-sm text-on-surface">
+                    <div class="flex items-center justify-between gap-sm">
+                      <h4 class="font-bold text-primary flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-[18px]">integration_instructions</span>
+                        Panduan Integrasi Google Sheets
+                      </h4>
+                      <button type="button" onclick="openSignupSpreadsheet()"
+                        class="text-[11px] font-bold text-primary hover:underline flex items-center gap-0.5">
+                        Buka Sheet <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                      </button>
+                    </div>
+                    <ol class="list-decimal pl-4 space-y-1 text-xs text-on-surface-variant leading-relaxed">
+                      <li>Buka Google Spreadsheet Anda, lalu klik menu <strong class="text-on-surface">Ekstensi → Apps Script</strong>.</li>
+                      <li>Hapus kode bawaan, lalu <strong class="text-on-surface">Salin &amp; Tempel</strong> kode Apps Script di bawah ini.</li>
+                      <li>Klik <strong class="text-on-surface">Terapkan (Deploy) → Penerapan baru</strong>, pilih jenis <strong class="text-on-surface">Aplikasi Web</strong>.</li>
+                      <li>Atur <em>Jalankan sebagai</em>: <strong class="text-on-surface">Saya</strong>, dan <em>Akses</em>: <strong class="text-on-surface">Siapa saja (Anyone)</strong>.</li>
+                      <li>Klik <strong class="text-on-surface">Terapkan</strong> dan pastikan URL Web App (<code class="text-[10px]">/exec</code>) sama dengan yang Anda isi.</li>
+                    </ol>
+                  </div>
+
+                  <div class="space-y-xs">
+                    <div class="flex justify-between items-center">
+                      <label class="text-label-sm font-semibold text-on-surface-variant" for="signup-apps-script-code">Kode Google Apps Script Siap Pakai</label>
+                      <button type="button" onclick="copySignupAppsScript(this)"
+                        class="px-sm py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold hover:bg-primary/20 transition-colors flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">content_copy</span> Salin Kode
+                      </button>
+                    </div>
+                    <textarea id="signup-apps-script-code" readonly
+                      class="w-full h-32 p-sm border border-outline-variant/50 rounded-lg bg-surface-container-low dark:bg-surface font-mono text-[11px] text-on-surface focus:outline-none"></textarea>
+                  </div>
+
+                  <div class="space-y-xs">
+                    <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-sheets-url-confirm">Konfirmasi / Perbarui URL Google Apps Script</label>
+                    <input id="signup-sheets-url-confirm" type="url"
+                      oninput="document.getElementById('signup-sheets-url').value = this.value"
+                      placeholder="https://script.google.com/macros/s/.../exec"
+                      class="w-full px-md py-sm bg-surface-container-low dark:bg-surface-container border border-outline-variant/40 focus:ring-0 focus:border-primary rounded text-xs text-on-surface">
+                  </div>
+
+                  <p id="signup-step2-error" class="text-error text-label-sm hidden font-medium"></p>
+
+                  <div class="flex gap-sm">
+                    <button type="button" onclick="goToSignupStep(1)"
+                      class="w-1/3 py-md border border-outline-variant rounded-lg font-bold text-label-md text-on-surface hover:bg-surface-container-low transition-colors">
+                      Kembali
+                    </button>
+                    <button type="button" onclick="goToSignupStep(3)"
+                      class="w-2/3 bg-primary text-on-primary py-md rounded-lg font-bold hover:opacity-90 transition-all shadow-sm flex justify-center items-center gap-sm">
+                      Lanjut: API Analisa
+                      <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- TAHAP 3: API ANALISA (OPSIONAL) -->
+                <div id="signup-step-3" class="hidden space-y-md">
+                  <div class="p-md rounded-xl border border-primary/20 bg-primary/5 dark:bg-primary-container/10 flex items-start gap-sm">
+                    <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">insights</span>
+                    <div class="text-xs text-on-surface space-y-0.5">
+                      <p class="font-bold">Integrasi API Analisa <span class="ml-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px]">Opsional</span></p>
+                      <p class="text-on-surface-variant">Anda dapat mengisi API Key Financial Insight sekarang atau melewatinya dan mengisinya kapan saja di menu Pengaturan.</p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-xs">
+                    <label class="text-label-sm font-semibold text-on-surface-variant block" for="signup-ai-key">API Key Financial Insight (Opsional)</label>
+                    <div class="relative">
+                      <span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">key</span>
+                      <input id="signup-ai-key" type="password" placeholder="fai_live_xxxxxxxxxxxxxxxxxxxx (boleh dikosongkan)"
+                        class="w-full pl-[48px] pr-10 py-sm bg-surface-container-low dark:bg-surface-container border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary rounded font-mono text-xs text-on-surface">
+                      <button type="button" onclick="toggleInputVisibility('signup-ai-key', this)"
+                        class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-[18px]">visibility</button>
+                    </div>
+                  </div>
+
+                  <div class="p-md rounded-xl bg-surface-container-low dark:bg-surface-container border border-outline-variant/30 space-y-1 text-xs">
+                    <p class="font-bold text-on-surface mb-1">Ringkasan Pendaftaran (Disimpan ke Firebase):</p>
+                    <p class="text-on-surface-variant">Nama: <strong id="signup-summary-name" class="text-on-surface">-</strong></p>
+                    <p class="text-on-surface-variant">Email: <strong id="signup-summary-email" class="text-on-surface">-</strong></p>
+                    <p class="text-on-surface-variant truncate">Apps Script: <strong id="signup-summary-url" class="text-primary">-</strong></p>
+                    <p class="text-on-surface-variant truncate">Spreadsheet: <strong id="signup-summary-link" class="text-primary">-</strong></p>
+                  </div>
+
+                  <p id="signup-step3-error" class="text-error text-label-sm hidden font-medium"></p>
+
+                  <div class="flex gap-sm">
+                    <button type="button" onclick="goToSignupStep(2)"
+                      class="w-1/3 py-md border border-outline-variant rounded-lg font-bold text-label-md text-on-surface hover:bg-surface-container-low transition-colors">
+                      Kembali
+                    </button>
+                    <button id="signup-submit-btn" type="submit"
+                      class="w-2/3 bg-primary text-on-primary py-md rounded-lg font-bold hover:opacity-90 transition-all shadow-sm flex justify-center items-center gap-sm">
+                      Daftar &amp; Simpan Akun
+                      <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <p class="text-center text-body-sm text-on-surface-variant mt-md">
+                Sudah punya akun?
+                <button type="button" onclick="switchAuthMode('login')"
+                  class="text-primary font-bold hover:underline">Masuk di sini</button>
+              </p>
+            </div>
           </div>
         </section>
       </div>
@@ -1180,22 +1399,20 @@
 
               <div class="space-y-sm">
                 <label class="text-label-sm font-semibold text-on-surface-variant block" for="ai-api-key">API Key
-                  Financial Insight</label>
+                  Financial Insight <span class="text-xs font-normal text-on-surface-variant">(Opsional)</span></label>
                 <div class="flex gap-md">
                   <input id="ai-api-key"
                     class="flex-grow border-outline-variant rounded focus:border-primary focus:ring-primary text-body-md bg-surface-container-low dark:bg-surface font-mono"
-                    type="password" placeholder="fai_live_xxxxxxxxxxxxxxxxxxxx"
-                    value="fai_live_92a83bd782cd01ba2d39ef44">
+                    type="password" placeholder="fai_live_xxxxxxxxxxxxxxxxxxxx">
                   <button onclick="saveAIKey()"
                     class="py-md px-lg bg-secondary text-on-secondary rounded-lg font-bold hover:opacity-90 transition-all text-label-md shadow-sm">Simpan</button>
                 </div>
-                <!-- Alert box exactly like screenshot -->
+                <!-- Alert box -->
                 <div
                   class="p-md rounded-lg border border-primary/20 bg-primary/5 dark:bg-primary-container/10 flex items-center gap-md">
                   <span class="material-symbols-outlined text-primary">info</span>
-                  <p class="text-body-sm text-on-surface">
-                    <span class="font-semibold text-primary">Status: Terhubung.</span> Analisis AI cerdas aktif pada
-                    menu rekomendasi anggaran.
+                  <p id="ai-api-status-text" class="text-body-sm text-on-surface">
+                    <span class="font-semibold text-primary">Status: Opsional.</span> Isi API Key jika ingin menghubungkan analisa AI tambahan.
                   </p>
                 </div>
               </div>
@@ -1840,7 +2057,7 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
   <script type="module">
     // ==================== FIREBASE INITIALIZATION ====================
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
 
     const firebaseConfig = {
@@ -3582,8 +3799,16 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
       // Render API Key
       const apiKeyInput = document.getElementById("ai-api-key");
+      const apiStatusText = document.getElementById("ai-api-status-text");
       if (apiKeyInput) {
-        apiKeyInput.value = state.settings.aiKey || "fai_live_92a83bd782cd01ba2d39ef44";
+        apiKeyInput.value = state.settings.aiKey || "";
+      }
+      if (apiStatusText) {
+        if (state.settings.aiKey) {
+          apiStatusText.innerHTML = `<span class="font-semibold text-primary">Status: Terhubung.</span> Analisis AI cerdas aktif pada menu rekomendasi anggaran.`;
+        } else {
+          apiStatusText.innerHTML = `<span class="font-semibold text-on-surface-variant">Status: Opsional (Belum diisi).</span> Isi API Key di atas jika ingin mengaktifkan integrasi API analisa.`;
+        }
       }
     }
 
@@ -3778,6 +4003,435 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
     function togglePinVisibility() {
       const pin = document.getElementById("login-pin");
       pin.type = pin.type === "password" ? "text" : "password";
+    }
+
+    function toggleInputVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      if (btnEl) btnEl.textContent = isHidden ? "visibility_off" : "visibility";
+    }
+
+    let currentSignupStep = 1;
+
+    function switchAuthMode(mode) {
+      const loginPanel = document.getElementById("auth-login-panel");
+      const signupPanel = document.getElementById("auth-signup-panel");
+      const tabLogin = document.getElementById("tab-auth-login");
+      const tabSignup = document.getElementById("tab-auth-signup");
+      const heading = document.getElementById("auth-heading");
+      const subheading = document.getElementById("auth-subheading");
+      const authCard = document.getElementById("auth-card");
+
+      const activeTabCls = "py-sm px-md rounded-lg font-bold text-label-md bg-primary text-on-primary shadow-sm transition-all";
+      const inactiveTabCls = "py-sm px-md rounded-lg font-bold text-label-md text-on-surface-variant hover:text-on-surface transition-all";
+
+      if (mode === "signup") {
+        loginPanel.classList.add("hidden");
+        signupPanel.classList.remove("hidden");
+        tabLogin.className = inactiveTabCls;
+        tabSignup.className = activeTabCls;
+        if (heading) heading.innerText = "Daftar Akun Baru";
+        if (subheading) subheading.innerText = "Lengkapi identitas, koneksi Google Sheets, lalu integrasi opsional";
+        if (authCard) authCard.classList.replace("max-w-[480px]", "max-w-[520px]");
+        goToSignupStep(1, true);
+      } else {
+        signupPanel.classList.add("hidden");
+        loginPanel.classList.remove("hidden");
+        tabLogin.className = activeTabCls;
+        tabSignup.className = inactiveTabCls;
+        if (heading) heading.innerText = "Selamat Datang Kembali";
+        if (subheading) subheading.innerText = "Silakan masuk untuk mengelola uang Anda";
+        if (authCard) authCard.classList.replace("max-w-[520px]", "max-w-[480px]");
+      }
+    }
+
+    function extractSpreadsheetId(url) {
+      const match = String(url || "").match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : "";
+    }
+
+    function buildSignupAppsScript(sheetsLink) {
+      const sheetId = extractSpreadsheetId(sheetsLink);
+      const openLine = sheetId
+        ? `  var ss;\n  try {\n    ss = SpreadsheetApp.openById("${sheetId}");\n  } catch (e) {\n    ss = SpreadsheetApp.getActiveSpreadsheet();\n  }`
+        : `  var ss = SpreadsheetApp.getActiveSpreadsheet();`;
+
+      return `/**
+ * GOOGLE APPS SCRIPT FOR ATUR UANG DATABASE
+ */
+var SECURITY_TOKEN = "";
+
+function doGet(e) {
+  return handleResponse(function() {
+    var key = e.parameter.key || "";
+    if (SECURITY_TOKEN && key !== SECURITY_TOKEN) {
+      return { success: false, error: "Akses Ditolak: Token tidak valid." };
+    }
+    var db = initDb();
+    return {
+      success: true,
+      transactions: getSheetData(db.transactionsSheet),
+      budgets: getSheetData(db.budgetsSheet),
+      settings: getSheetData(db.settingsSheet),
+      collaborators: []
+    };
+  });
+}
+
+function doPost(e) {
+  return handleResponse(function() {
+    var payload = JSON.parse(e.postData.contents);
+    var key = payload.key || e.parameter.key || "";
+    if (SECURITY_TOKEN && key !== SECURITY_TOKEN) {
+      return { success: false, error: "Akses Ditolak." };
+    }
+    var action = payload.action;
+    var db = initDb();
+    switch (action) {
+      case "syncAll":
+        setSheetData(db.transactionsSheet, payload.transactions);
+        setSheetData(db.budgetsSheet, payload.budgets);
+        setSheetData(db.settingsSheet, payload.settings);
+        return { success: true, message: "Sinkronisasi penuh berhasil." };
+      case "addTransaction":
+        appendRow(db.transactionsSheet, payload.data);
+        return { success: true };
+      case "updateTransaction":
+        updateRow(db.transactionsSheet, "ID", payload.data.ID, payload.data);
+        return { success: true };
+      case "deleteTransaction":
+        deleteRow(db.transactionsSheet, "ID", payload.id);
+        return { success: true };
+      case "saveBudget":
+        upsertRow(db.budgetsSheet, "Kategori", payload.data.Kategori, payload.data);
+        return { success: true };
+      case "deleteBudget":
+        deleteRow(db.budgetsSheet, "Kategori", payload.kategori);
+        return { success: true };
+      case "saveSetting":
+        upsertRow(db.settingsSheet, "Key", payload.data.Key, payload.data);
+        return { success: true };
+      default:
+        return { success: false, error: "Aksi tidak dikenal." };
+    }
+  });
+}
+
+function handleResponse(callback) {
+  var output;
+  try {
+    output = JSON.stringify(callback());
+  } catch (err) {
+    output = JSON.stringify({ success: false, error: err.toString() });
+  }
+  return ContentService.createTextOutput(output).setMimeType(ContentService.MimeType.JSON);
+}
+
+function initDb() {
+${openLine}
+  var tSheet = ss.getSheetByName("Transactions");
+  if (!tSheet) {
+    tSheet = ss.insertSheet("Transactions");
+    tSheet.getRange(1, 1, 1, 7).setValues([["ID", "Tanggal", "Kategori", "Tipe", "Keterangan", "Jumlah", "Arus"]]).setFontWeight("bold");
+    tSheet.setFrozenRows(1);
+  }
+  var bSheet = ss.getSheetByName("Budgets");
+  if (!bSheet) {
+    bSheet = ss.insertSheet("Budgets");
+    bSheet.getRange(1, 1, 1, 3).setValues([["Kategori", "Limit", "Tipe"]]).setFontWeight("bold");
+    bSheet.setFrozenRows(1);
+  }
+  var sSheet = ss.getSheetByName("Settings");
+  if (!sSheet) {
+    sSheet = ss.insertSheet("Settings");
+    sSheet.getRange(1, 1, 1, 2).setValues([["Key", "Value"]]).setFontWeight("bold");
+    sSheet.setFrozenRows(1);
+  }
+  return { transactionsSheet: tSheet, budgetsSheet: bSheet, settingsSheet: sSheet };
+}
+
+function getSheetData(sheet) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var values = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).getValues();
+  var data = [];
+  for (var r = 0; r < values.length; r++) {
+    var obj = {};
+    for (var c = 0; c < headers.length; c++) {
+      var val = values[r][c];
+      if (headers[c] === "Jumlah" || headers[c] === "Limit") {
+        obj[headers[c]] = Number(val) || 0;
+      } else if (val instanceof Date) {
+        obj[headers[c]] = Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+      } else {
+        obj[headers[c]] = val;
+      }
+    }
+    data.push(obj);
+  }
+  return data;
+}
+
+function setSheetData(sheet, dataList) {
+  var lastRow = sheet.getLastRow();
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  if (lastRow > 1) sheet.deleteRows(2, lastRow - 1);
+  if (!dataList || dataList.length === 0) return;
+  var values = dataList.map(function(rowObj) {
+    return headers.map(function(h) { return rowObj[h] === undefined ? "" : rowObj[h]; });
+  });
+  sheet.getRange(2, 1, values.length, headers.length).setValues(values);
+}
+
+function appendRow(sheet, rowData) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  sheet.appendRow(headers.map(function(h) { return rowData[h] === undefined ? "" : rowData[h]; }));
+}
+
+function updateRow(sheet, pkName, pkVal, rowData) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var pkCol = headers.indexOf(pkName) + 1;
+  if (pkCol === 0) return;
+  var values = sheet.getRange(2, pkCol, lastRow - 1, 1).getValues();
+  for (var r = 0; r < values.length; r++) {
+    if (values[r][0].toString() === pkVal.toString()) {
+      sheet.getRange(r + 2, 1, 1, headers.length).setValues([headers.map(function(h) { return rowData[h] === undefined ? "" : rowData[h]; })]);
+      break;
+    }
+  }
+}
+
+function deleteRow(sheet, pkName, pkVal) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var pkCol = headers.indexOf(pkName) + 1;
+  if (pkCol === 0) return;
+  var values = sheet.getRange(2, pkCol, lastRow - 1, 1).getValues();
+  for (var r = values.length - 1; r >= 0; r--) {
+    if (values[r][0].toString() === pkVal.toString()) {
+      sheet.deleteRow(r + 2);
+      break;
+    }
+  }
+}
+
+function upsertRow(sheet, pkName, pkVal, rowData) {
+  var lastRow = sheet.getLastRow();
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var pkCol = headers.indexOf(pkName) + 1;
+  if (pkCol === 0) return;
+  var found = false;
+  if (lastRow > 1) {
+    var values = sheet.getRange(2, pkCol, lastRow - 1, 1).getValues();
+    for (var r = 0; r < values.length; r++) {
+      if (values[r][0].toString() === pkVal.toString()) {
+        sheet.getRange(r + 2, 1, 1, headers.length).setValues([headers.map(function(h) { return rowData[h] === undefined ? "" : rowData[h]; })]);
+        found = true;
+        break;
+      }
+    }
+  }
+  if (!found) appendRow(sheet, rowData);
+}`;
+    }
+
+    function validateSignupStep1() {
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim().toLowerCase();
+      const pass = document.getElementById("signup-password").value;
+      const confirmPass = document.getElementById("signup-password-confirm").value;
+      const sheetsUrl = document.getElementById("signup-sheets-url").value.trim();
+      const sheetsLink = document.getElementById("signup-sheets-link").value.trim();
+      const errEl = document.getElementById("signup-step1-error");
+
+      const showErr = (msg) => {
+        errEl.innerText = msg;
+        errEl.classList.remove("hidden");
+        return false;
+      };
+
+      if (!name) return showErr("Nama lengkap wajib diisi.");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr("Format email tidak valid.");
+      if (!pass || pass.length < 6) return showErr("Password minimal 6 karakter.");
+      if (pass !== confirmPass) return showErr("Password dan salinan/ulangi password tidak sama.");
+      if (!sheetsUrl || !/^https?:\/\/.+/.test(sheetsUrl)) return showErr("URL Google Apps Script wajib diisi dengan format URL yang valid.");
+      if (!sheetsLink || !/^https?:\/\/.+/.test(sheetsLink)) return showErr("Link Google Spreadsheet wajib diisi dengan format URL yang valid.");
+
+      errEl.classList.add("hidden");
+      return true;
+    }
+
+    function goToSignupStep(step, skipValidation = false) {
+      if (!skipValidation && step > currentSignupStep) {
+        if (currentSignupStep === 1 && !validateSignupStep1()) return;
+        if (currentSignupStep === 2) {
+          const urlConfirm = document.getElementById("signup-sheets-url-confirm").value.trim();
+          const err2 = document.getElementById("signup-step2-error");
+          if (!urlConfirm || !/^https?:\/\/.+/.test(urlConfirm)) {
+            err2.innerText = "Pastikan URL Google Apps Script sudah terisi dengan valid sebelum lanjut.";
+            err2.classList.remove("hidden");
+            return;
+          }
+          document.getElementById("signup-sheets-url").value = urlConfirm;
+          err2.classList.add("hidden");
+        }
+      }
+
+      currentSignupStep = step;
+
+      [1, 2, 3].forEach(s => {
+        const stepDiv = document.getElementById(`signup-step-${s}`);
+        const indBtn = document.getElementById(`signup-indicator-${s}`);
+        if (stepDiv) stepDiv.classList.toggle("hidden", s !== step);
+        if (indBtn) {
+          if (s === step) {
+            indBtn.className = "p-xs rounded-lg border border-primary bg-primary/10 text-primary text-[11px] font-bold transition-all";
+          } else if (s < step) {
+            indBtn.className = "p-xs rounded-lg border border-primary/40 bg-primary/5 text-primary text-[11px] font-semibold transition-all";
+          } else {
+            indBtn.className = "p-xs rounded-lg border border-outline-variant/40 bg-surface-container-low text-on-surface-variant text-[11px] font-semibold transition-all";
+          }
+        }
+      });
+
+      if (step === 2) {
+        const sheetsLink = document.getElementById("signup-sheets-link").value.trim();
+        const sheetsUrl = document.getElementById("signup-sheets-url").value.trim();
+        const codeBox = document.getElementById("signup-apps-script-code");
+        const urlConfirmInput = document.getElementById("signup-sheets-url-confirm");
+        if (codeBox) codeBox.value = buildSignupAppsScript(sheetsLink);
+        if (urlConfirmInput) urlConfirmInput.value = sheetsUrl;
+      }
+
+      if (step === 3) {
+        document.getElementById("signup-summary-name").innerText = document.getElementById("signup-name").value.trim() || "-";
+        document.getElementById("signup-summary-email").innerText = document.getElementById("signup-email").value.trim().toLowerCase() || "-";
+        document.getElementById("signup-summary-url").innerText = document.getElementById("signup-sheets-url").value.trim() || "-";
+        document.getElementById("signup-summary-link").innerText = document.getElementById("signup-sheets-link").value.trim() || "-";
+      }
+    }
+
+    function openSignupSpreadsheet() {
+      const link = document.getElementById("signup-sheets-link").value.trim();
+      if (link && /^https?:\/\/.+/.test(link)) {
+        window.open(link, "_blank");
+      } else {
+        alert("Masukkan Link Google Spreadsheet yang valid terlebih dahulu.");
+      }
+    }
+
+    function copySignupAppsScript(btnEl) {
+      const textarea = document.getElementById("signup-apps-script-code");
+      if (!textarea) return;
+      textarea.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textarea.value).catch(() => document.execCommand("copy"));
+      } else {
+        document.execCommand("copy");
+      }
+      if (btnEl) {
+        const orig = btnEl.innerHTML;
+        btnEl.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> Tersalin!';
+        setTimeout(() => { btnEl.innerHTML = orig; }, 2000);
+      }
+    }
+
+    async function handleSignup(event) {
+      event.preventDefault();
+      if (!validateSignupStep1()) {
+        goToSignupStep(1, true);
+        return;
+      }
+
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim().toLowerCase();
+      const password = document.getElementById("signup-password").value;
+      const sheetsUrl = document.getElementById("signup-sheets-url").value.trim();
+      const sheetsLink = document.getElementById("signup-sheets-link").value.trim();
+      const aiKey = document.getElementById("signup-ai-key").value.trim();
+      const errEl = document.getElementById("signup-step3-error");
+      const submitBtn = document.getElementById("signup-submit-btn");
+      const origBtnHtml = submitBtn.innerHTML;
+
+      errEl.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Mendaftarkan akun...';
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = userCredential.user.uid;
+
+        try {
+          await updateProfile(userCredential.user, { displayName: name });
+        } catch (profileErr) {
+          console.warn("[Firebase] Gagal memperbarui displayName:", profileErr);
+        }
+
+        const nowIso = new Date().toISOString();
+        await set(ref(database, 'users/' + uid), {
+          profileName: name,
+          email: email,
+          sheetsUrl: sheetsUrl,
+          sheetsLink: sheetsLink,
+          sheetsToken: "",
+          aiKey: aiKey,
+          createdAt: nowIso,
+          updatedAt: nowIso
+        });
+
+        localStorage.setItem("atur_uang_session", "active");
+        state.currentUid = uid;
+        state.settings.profileName = name;
+        state.settings.profileEmail = email;
+        state.settings.sheetsUrl = sheetsUrl;
+        state.settings.sheetsLink = sheetsLink;
+        state.settings.sheetsToken = "";
+        state.settings.aiKey = aiKey;
+        state.settings.collaborators = [email];
+        state.settings.fundOwners = [{ id: "fo_1", name: `${name} (Pribadi)`, isUtama: true }];
+        state.transactions = [];
+        state.budgets = [];
+
+        saveStateLocally();
+
+        const lockScreen = document.getElementById("lock-screen");
+        const appShell = document.getElementById("app-shell");
+        lockScreen.style.transform = "translateY(-100%)";
+        setTimeout(() => lockScreen.classList.add("hidden"), 500);
+        appShell.classList.remove("hidden");
+        state.isAuthenticated = true;
+
+        document.getElementById("signup-form").reset();
+
+        if (state.settings.sheetsUrl) {
+          syncFromSheets();
+        } else {
+          renderAll();
+        }
+      } catch (error) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origBtnHtml;
+
+        let msg = "Gagal mendaftarkan akun. Silakan periksa kembali data Anda.";
+        if (error.code === "auth/email-already-in-use") {
+          msg = "Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.";
+        } else if (error.code === "auth/invalid-email") {
+          msg = "Format email tidak valid.";
+        } else if (error.code === "auth/weak-password") {
+          msg = "Password terlalu lemah. Gunakan minimal 6 karakter.";
+        } else if (error.code === "auth/network-request-failed") {
+          msg = "Koneksi internet bermasalah. Coba lagi.";
+        }
+
+        errEl.innerText = msg;
+        errEl.classList.remove("hidden");
+      }
     }
 
     // ==================== EDIT AND FORM ACTION MODALS ====================
@@ -4406,7 +5060,8 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       // Simpan API Key ke Firebase RTDB per akun pengguna
       await saveUserDataToFirebase({ aiKey: key });
 
-      alert("API Key Financial Insight berhasil disimpan!");
+      renderSettings();
+      alert(key ? "API Key Financial Insight berhasil disimpan!" : "API Key dikosongkan.");
     }
 
     function openSheetsUrl() {
@@ -4545,6 +5200,12 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
 
     // Export module scope functions to window global scope for HTML event attributes
     window.handleLogin = handleLogin;
+    window.handleSignup = handleSignup;
+    window.switchAuthMode = switchAuthMode;
+    window.goToSignupStep = goToSignupStep;
+    window.toggleInputVisibility = toggleInputVisibility;
+    window.openSignupSpreadsheet = openSignupSpreadsheet;
+    window.copySignupAppsScript = copySignupAppsScript;
     window.logout = logout;
     window.togglePinVisibility = togglePinVisibility;
     window.navigate = navigate;
