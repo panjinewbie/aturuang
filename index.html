@@ -567,7 +567,7 @@
       class="w-full py-md px-margin-mobile md:px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-sm border-t border-outline-variant/30 bg-surface-container-lowest dark:bg-inverse-surface/30">
       <div class="flex items-center gap-xs">
         <span class="text-label-md font-bold text-primary dark:text-on-primary-container">Atur Uang</span>
-        <span class="text-label-sm text-on-surface-variant">© 2026 Atur Uang. Financial Clarity for Everyone.</span>
+        <span class="text-label-sm text-on-surface-variant">© 2027 Atur Uang. Financial Clarity for Everyone.</span>
       </div>
       <div class="flex gap-md text-label-sm text-on-surface-variant">
         <p>Dibuat oleh Mas Panji Purnomo</p>
@@ -814,29 +814,63 @@
 
         <!-- Data Visualizations -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
-          <!-- Weekly / Weekday Comparison Chart -->
+          <!-- Daily / Weekday Comparison Chart -->
           <div
             class="lg:col-span-8 bg-surface-container-lowest dark:bg-inverse-surface p-xl rounded-xl border border-outline-variant/30 shadow-sm">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md mb-lg">
-              <div>
-                <h3 id="weekday-chart-title" class="text-headline-sm font-bold text-on-surface">Pengeluaran per Hari (Senin – Minggu)</h3>
-                <p id="weekday-chart-subtitle" class="text-label-sm text-on-surface-variant mt-0.5">Periode: Semua Tahun</p>
+            <div class="flex flex-col gap-md mb-lg">
+              <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-sm">
+                <div>
+                  <h3 id="weekday-chart-title" class="text-headline-sm font-bold text-on-surface">Pengeluaran Harian (1 Bulan)</h3>
+                  <p id="weekday-chart-subtitle" class="text-label-sm text-on-surface-variant mt-0.5">Periode: Bulan Ini</p>
+                </div>
+                <div id="daily-chart-month-picker" class="flex items-center gap-xs bg-surface-container dark:bg-surface px-md py-1 rounded-full border border-outline-variant/30">
+                  <span class="material-symbols-outlined text-primary text-[16px]">date_range</span>
+                  <select id="daily-chart-month" onchange="setDailyChartMonth(this.value, null)"
+                    class="bg-transparent border-none py-0.5 pr-5 pl-0 focus:ring-0 text-label-sm font-bold text-on-surface cursor-pointer">
+                    <option value="0">Januari</option>
+                    <option value="1">Februari</option>
+                    <option value="2">Maret</option>
+                    <option value="3">April</option>
+                    <option value="4">Mei</option>
+                    <option value="5">Juni</option>
+                    <option value="6">Juli</option>
+                    <option value="7">Agustus</option>
+                    <option value="8">September</option>
+                    <option value="9">Oktober</option>
+                    <option value="10">November</option>
+                    <option value="11">Desember</option>
+                  </select>
+                  <span class="text-outline-variant/60">•</span>
+                  <select id="daily-chart-year" onchange="setDailyChartMonth(null, this.value)"
+                    class="bg-transparent border-none py-0.5 pr-5 pl-0 focus:ring-0 text-label-sm font-bold text-on-surface cursor-pointer">
+                  </select>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-xs self-stretch md:self-auto">
-                <button id="weekday-mode-expense" type="button" onclick="setWeekdayChartMode('expense')"
-                  class="px-md py-xs bg-primary text-on-primary text-label-sm rounded-full cursor-pointer flex items-center justify-center font-bold transition-colors">Pengeluaran</button>
-                <button id="weekday-mode-income" type="button" onclick="setWeekdayChartMode('income')"
-                  class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center transition-colors">Pemasukan</button>
-                <button id="weekday-mode-compare" type="button" onclick="setWeekdayChartMode('compare')"
-                  class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center transition-colors">Bandingkan</button>
-                <button type="button" onclick="navigate('reports')"
-                  class="px-md py-xs bg-surface-container-low dark:bg-surface text-label-sm text-primary font-semibold rounded-full cursor-pointer flex items-center justify-center border border-outline-variant/30">Detail Laporan</button>
+              <div class="flex flex-wrap items-center justify-between gap-xs">
+                <div class="flex flex-wrap gap-xs">
+                  <button id="weekday-scope-month" type="button" onclick="setDailyChartScope('month')"
+                    class="px-md py-xs bg-secondary text-on-secondary text-label-sm rounded-full cursor-pointer flex items-center justify-center font-bold transition-colors">1 Bulan (Tgl)</button>
+                  <button id="weekday-scope-weekday" type="button" onclick="setDailyChartScope('weekday')"
+                    class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center transition-colors">Sen – Min</button>
+                </div>
+                <div class="flex flex-wrap gap-xs">
+                  <button id="weekday-mode-expense" type="button" onclick="setWeekdayChartMode('expense')"
+                    class="px-md py-xs bg-primary text-on-primary text-label-sm rounded-full cursor-pointer flex items-center justify-center font-bold transition-colors">Pengeluaran</button>
+                  <button id="weekday-mode-income" type="button" onclick="setWeekdayChartMode('income')"
+                    class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center transition-colors">Pemasukan</button>
+                  <button id="weekday-mode-compare" type="button" onclick="setWeekdayChartMode('compare')"
+                    class="px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center transition-colors">Bandingkan</button>
+                  <button type="button" onclick="navigate('reports')"
+                    class="px-md py-xs bg-surface-container-low dark:bg-surface text-label-sm text-primary font-semibold rounded-full cursor-pointer flex items-center justify-center border border-outline-variant/30">Detail Laporan</button>
+                </div>
               </div>
             </div>
-            <!-- Dynamic Spend/Income Weekday Trend Chart container -->
-            <div id="weekly-chart-container"
-              class="h-64 flex items-end justify-between px-1 md:px-md gap-1 md:gap-sm relative pt-10 border-b border-outline-variant/20">
-              <!-- Dynamically populated bars will go here via JS -->
+            <!-- Dynamic Spend/Income Daily Trend Chart container -->
+            <div class="overflow-x-auto pb-1">
+              <div id="weekly-chart-container"
+                class="h-64 flex items-end justify-between px-1 md:px-sm gap-[2px] md:gap-1 relative pt-12 border-b border-outline-variant/20 min-w-[520px] sm:min-w-0">
+                <!-- Dynamically populated bars will go here via JS -->
+              </div>
             </div>
             <div id="weekday-chart-insight" class="mt-md flex flex-wrap items-center justify-between gap-sm text-label-sm text-on-surface-variant">
             </div>
@@ -1270,8 +1304,15 @@
         <!-- Top Allocations Breakdown -->
         <div
           class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/30 rounded-xl overflow-hidden shadow-sm">
-          <div class="p-lg border-b border-outline-variant/30 flex justify-between items-center">
-            <h4 class="font-bold text-headline-sm text-on-surface">Alokasi Beban per Kategori Terbesar</h4>
+          <div class="p-lg border-b border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-xs">
+            <div>
+              <h4 class="font-bold text-headline-sm text-on-surface">Alokasi Beban per Kategori Terbesar</h4>
+              <p class="text-label-sm text-on-surface-variant">Perbandingan pemakaian terhadap limit anggaran bulanan.</p>
+            </div>
+            <span id="report-allocations-period-badge"
+              class="self-start sm:self-auto px-md py-xs rounded-full text-label-sm font-bold bg-primary/10 text-primary dark:bg-primary-container/20 dark:text-on-primary-container">
+              Bulan Ini
+            </span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left">
@@ -2159,6 +2200,11 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
         year: String(new Date().getFullYear()),
         month: String(new Date().getMonth())
       },
+      dailyChartPeriod: {
+        year: String(new Date().getFullYear()),
+        month: String(new Date().getMonth())
+      },
+      dailyChartScope: "month",
       weekdayChartMode: "expense",
       isAuthenticated: false,
       currentUid: null   // Firebase UID untuk menyimpan data per-akun
@@ -2197,6 +2243,8 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       state.budgets = [];
       state.period = { year: "all", month: "all" };
       state.budgetPeriod = { year: String(nowDate.getFullYear()), month: String(nowDate.getMonth()) };
+      state.dailyChartPeriod = { year: String(nowDate.getFullYear()), month: String(nowDate.getMonth()) };
+      state.dailyChartScope = "month";
       state.weekdayChartMode = "expense";
       state.settings = {
         profileName: profileName,
@@ -2243,6 +2291,15 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
                 ? String(parsed.budgetPeriod.month)
                 : String(nowDate.getMonth())
             };
+            state.dailyChartPeriod = {
+              year: parsed.dailyChartPeriod?.year && parsed.dailyChartPeriod.year !== "all"
+                ? String(parsed.dailyChartPeriod.year)
+                : String(nowDate.getFullYear()),
+              month: parsed.dailyChartPeriod?.month !== undefined && parsed.dailyChartPeriod.month !== "all"
+                ? String(parsed.dailyChartPeriod.month)
+                : String(nowDate.getMonth())
+            };
+            state.dailyChartScope = parsed.dailyChartScope || "month";
             state.weekdayChartMode = parsed.weekdayChartMode || "expense";
             state.currentUid = uid;
 
@@ -2844,6 +2901,34 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
           ? state.budgetPeriod.month
           : String(nowDate.getMonth());
       }
+
+      if (!state.dailyChartPeriod || state.dailyChartPeriod.year === "all" || state.dailyChartPeriod.month === "all") {
+        state.dailyChartPeriod = {
+          year: String(nowDate.getFullYear()),
+          month: String(nowDate.getMonth())
+        };
+      }
+
+      const dailyYearSel = document.getElementById("daily-chart-year");
+      if (dailyYearSel) {
+        dailyYearSel.innerHTML = "";
+        years.forEach(y => {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.innerText = String(y);
+          dailyYearSel.appendChild(opt);
+        });
+        dailyYearSel.value = Array.from(dailyYearSel.options).some(o => o.value === state.dailyChartPeriod.year)
+          ? state.dailyChartPeriod.year
+          : String(nowDate.getFullYear());
+      }
+
+      const dailyMonthSel = document.getElementById("daily-chart-month");
+      if (dailyMonthSel) {
+        dailyMonthSel.value = Array.from(dailyMonthSel.options).some(o => o.value === state.dailyChartPeriod.month)
+          ? state.dailyChartPeriod.month
+          : String(nowDate.getMonth());
+      }
     }
 
     function setBudgetPeriodFilter(year, month) {
@@ -2860,10 +2945,42 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       renderBudgets();
     }
 
+    function setDailyChartMonth(month, year) {
+      const nowDate = new Date();
+      if (!state.dailyChartPeriod) {
+        state.dailyChartPeriod = {
+          year: String(nowDate.getFullYear()),
+          month: String(nowDate.getMonth())
+        };
+      }
+      if (month !== null && month !== undefined) state.dailyChartPeriod.month = String(month);
+      if (year !== null && year !== undefined) state.dailyChartPeriod.year = String(year);
+      saveStateLocally();
+      renderWeeklySpendChart();
+    }
+
+    function setDailyChartScope(scope) {
+      state.dailyChartScope = scope === "weekday" ? "weekday" : "month";
+      saveStateLocally();
+      renderWeeklySpendChart();
+    }
+
     function setPeriodFilter(year, month) {
       if (!state.period) state.period = { year: "all", month: "all" };
-      if (year !== null && year !== undefined) state.period.year = String(year);
-      if (month !== null && month !== undefined) state.period.month = String(month);
+      if (year !== null && year !== undefined) {
+        state.period.year = String(year);
+        if (state.period.year !== "all") {
+          if (!state.dailyChartPeriod) state.dailyChartPeriod = { year: state.period.year, month: String(new Date().getMonth()) };
+          else state.dailyChartPeriod.year = state.period.year;
+        }
+      }
+      if (month !== null && month !== undefined) {
+        state.period.month = String(month);
+        if (state.period.month !== "all") {
+          if (!state.dailyChartPeriod) state.dailyChartPeriod = { year: String(new Date().getFullYear()), month: state.period.month };
+          else state.dailyChartPeriod.month = state.period.month;
+        }
+      }
       saveStateLocally();
       renderAll();
     }
@@ -3121,14 +3238,23 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       const titleEl = document.getElementById("weekday-chart-title");
       const subEl = document.getElementById("weekday-chart-subtitle");
       const insightEl = document.getElementById("weekday-chart-insight");
+      const monthPickerEl = document.getElementById("daily-chart-month-picker");
       if (!container) return;
       container.innerHTML = "";
 
       const mode = state.weekdayChartMode || "expense";
-      const periodLabel = getPeriodLabel();
-      const periodTxs = filterTransactionsByPeriod(state.transactions);
+      const scope = state.dailyChartScope || "month";
 
-      // Update active toggle pill styling
+      // Update scope toggle pill styling
+      const activeScopePill = "px-md py-xs bg-secondary text-on-secondary text-label-sm rounded-full cursor-pointer flex items-center justify-center font-bold transition-colors";
+      const inactiveScopePill = "px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center hover:bg-surface-container-high transition-colors";
+      const btnScopeMonth = document.getElementById("weekday-scope-month");
+      const btnScopeWeekday = document.getElementById("weekday-scope-weekday");
+      if (btnScopeMonth) btnScopeMonth.className = scope === "month" ? activeScopePill : inactiveScopePill;
+      if (btnScopeWeekday) btnScopeWeekday.className = scope === "weekday" ? activeScopePill : inactiveScopePill;
+      if (monthPickerEl) monthPickerEl.classList.toggle("hidden", scope !== "month");
+
+      // Update mode toggle pill styling
       const activePill = "px-md py-xs bg-primary text-on-primary text-label-sm rounded-full cursor-pointer flex items-center justify-center font-bold transition-colors";
       const inactivePill = "px-md py-xs bg-surface-container dark:bg-surface text-label-sm text-on-surface-variant rounded-full cursor-pointer flex items-center justify-center hover:bg-surface-container-high transition-colors";
       const btnExpense = document.getElementById("weekday-mode-expense");
@@ -3137,6 +3263,161 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       if (btnExpense) btnExpense.className = mode === "expense" ? activePill : inactivePill;
       if (btnIncome) btnIncome.className = mode === "income" ? activePill : inactivePill;
       if (btnCompare) btnCompare.className = mode === "compare" ? activePill : inactivePill;
+
+      if (scope === "month") {
+        const nowDate = new Date();
+        const activePeriod = {
+          year: state.dailyChartPeriod?.year && state.dailyChartPeriod.year !== "all"
+            ? String(state.dailyChartPeriod.year)
+            : String(nowDate.getFullYear()),
+          month: state.dailyChartPeriod?.month !== undefined && state.dailyChartPeriod.month !== "all"
+            ? String(state.dailyChartPeriod.month)
+            : String(nowDate.getMonth())
+        };
+        const yearNum = Number(activePeriod.year);
+        const monthNum = Number(activePeriod.month);
+        const monthLabel = getPeriodLabel(activePeriod);
+        const daysInMonth = new Date(yearNum, monthNum + 1, 0).getDate();
+        const monthlyTxs = filterTransactionsByPeriod(state.transactions, activePeriod);
+
+        if (titleEl) {
+          if (mode === "income") titleEl.innerText = `Pemasukan Harian (${monthLabel})`;
+          else if (mode === "compare") titleEl.innerText = `Pemasukan vs Pengeluaran Harian (${monthLabel})`;
+          else titleEl.innerText = `Pengeluaran Harian (${monthLabel})`;
+        }
+        if (subEl) {
+          subEl.innerText = `Menampilkan tanggal 1 – ${daysInMonth} ${monthLabel} • ${monthlyTxs.length} transaksi`;
+        }
+
+        const mShort = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][monthNum];
+        const buckets = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          buckets.push({
+            day: d,
+            label: String(d),
+            income: 0,
+            expense: 0,
+            incomeCount: 0,
+            expenseCount: 0
+          });
+        }
+
+        monthlyTxs.forEach(t => {
+          const parsed = parseTransactionDate(t.Tanggal);
+          if (!parsed) return;
+          const b = buckets[parsed.day - 1];
+          if (!b) return;
+          if (t.Arus === "Pemasukan") {
+            b.income += Number(t.Jumlah) || 0;
+            b.incomeCount++;
+          } else if (t.Arus === "Pengeluaran") {
+            b.expense += Number(t.Jumlah) || 0;
+            b.expenseCount++;
+          }
+        });
+
+        const maxVal = Math.max(
+          ...buckets.map(b => {
+            if (mode === "income") return b.income;
+            if (mode === "compare") return Math.max(b.income, b.expense);
+            return b.expense;
+          }),
+          1
+        );
+
+        const peakExpense = buckets.reduce((best, cur) => (cur.expense > best.expense ? cur : best), buckets[0]);
+        const peakIncome = buckets.reduce((best, cur) => (cur.income > best.income ? cur : best), buckets[0]);
+        const totalMonthlyExpense = buckets.reduce((sum, b) => sum + b.expense, 0);
+        const totalMonthlyIncome = buckets.reduce((sum, b) => sum + b.income, 0);
+        const isCurrentMonth = nowDate.getFullYear() === yearNum && nowDate.getMonth() === monthNum;
+
+        buckets.forEach(b => {
+          const col = document.createElement("div");
+          col.className = "flex-1 flex flex-col items-center gap-1 h-full justify-end group relative min-w-[14px]";
+
+          const tooltipAlign = b.day <= 3
+            ? "left-0"
+            : (b.day >= daysInMonth - 2 ? "right-0" : "left-1/2 -translate-x-1/2");
+          const isToday = isCurrentMonth && b.day === nowDate.getDate();
+
+          if (mode === "compare") {
+            const incPct = b.income > 0 ? Math.max(4, Math.min(100, Math.round((b.income / maxVal) * 100))) : 2;
+            const expPct = b.expense > 0 ? Math.max(4, Math.min(100, Math.round((b.expense / maxVal) * 100))) : 2;
+            const hasData = b.income > 0 || b.expense > 0;
+
+            col.innerHTML = `
+              <div class="absolute -top-14 ${tooltipAlign} bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-20 whitespace-nowrap flex flex-col gap-0.5">
+                <span class="font-bold">Tgl ${b.day} ${mShort} ${yearNum}</span>
+                <span class="text-green-400 font-semibold">Masuk: ${formatRupiah(b.income)} (${b.incomeCount}x)</span>
+                <span class="text-red-400 font-semibold">Keluar: ${formatRupiah(b.expense)} (${b.expenseCount}x)</span>
+              </div>
+              <div class="w-full flex justify-center items-end gap-[1px] h-44">
+                <div class="w-1.5 md:w-2 bg-primary dark:bg-primary-container rounded-t-sm transition-all duration-500 group-hover:brightness-110 ${b.income === 0 ? 'opacity-20' : ''}" style="height: ${incPct}%;"></div>
+                <div class="w-1.5 md:w-2 bg-error rounded-t-sm transition-all duration-500 group-hover:brightness-110 ${b.expense === 0 ? 'opacity-20' : ''}" style="height: ${expPct}%;"></div>
+              </div>
+              <span class="text-[9px] md:text-[10px] leading-none ${isToday ? 'px-1 py-0.5 rounded bg-primary text-on-primary font-bold' : (hasData ? 'font-bold text-on-surface' : 'text-on-surface-variant')}">${b.label}</span>
+            `;
+          } else {
+            const val = mode === "income" ? b.income : b.expense;
+            const count = mode === "income" ? b.incomeCount : b.expenseCount;
+            const isPeak = val > 0 && ((mode === "income" && b.day === peakIncome.day) || (mode === "expense" && b.day === peakExpense.day));
+            const pct = val > 0 ? Math.max(4, Math.min(100, Math.round((val / maxVal) * 100))) : 2;
+            const barColor = mode === "income"
+              ? (isPeak ? "bg-primary dark:bg-primary-container ring-2 ring-primary/30" : "bg-primary/80 dark:bg-primary-container/80")
+              : (isPeak ? "bg-error ring-2 ring-error/30" : "bg-primary dark:bg-primary-container");
+
+            col.innerHTML = `
+              <div class="absolute -top-12 ${tooltipAlign} bg-on-surface text-surface text-[10px] px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-20 whitespace-nowrap text-center">
+                <div class="font-bold">Tgl ${b.day} ${mShort} ${yearNum}</div>
+                <div>${formatRupiah(val)} • ${count}x</div>
+              </div>
+              <div class="w-full flex justify-center items-end h-44">
+                <div class="w-2.5 md:w-3.5 ${barColor} rounded-t-sm transition-all duration-500 shadow-sm group-hover:brightness-110 ${val === 0 ? 'opacity-20' : ''}" style="height: ${pct}%;"></div>
+              </div>
+              <span class="text-[9px] md:text-[10px] leading-none ${isToday ? 'px-1 py-0.5 rounded bg-primary text-on-primary font-bold' : (val > 0 ? (isPeak && mode === 'expense' ? 'font-bold text-error' : 'font-bold text-primary dark:text-on-primary-container') : 'text-on-surface-variant')}">${b.label}</span>
+            `;
+          }
+          container.appendChild(col);
+        });
+
+        if (insightEl) {
+          const legendHtml = mode === "compare"
+            ? `<div class="flex items-center gap-md">
+                 <span class="inline-flex items-center gap-xs"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span>Pemasukan</span>
+                 <span class="inline-flex items-center gap-xs"><span class="w-2.5 h-2.5 rounded-full bg-error"></span>Pengeluaran</span>
+               </div>`
+            : "";
+
+          const avgExp = Math.round(totalMonthlyExpense / daysInMonth);
+          const avgInc = Math.round(totalMonthlyIncome / daysInMonth);
+          let summaryParts = [];
+          if (mode !== "income") {
+            summaryParts.push(peakExpense.expense > 0
+              ? `<span class="inline-flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-error"></span>Tertinggi: <strong class="text-error">Tgl ${peakExpense.day} ${mShort}</strong> (${formatRupiah(peakExpense.expense)})</span>`
+              : `<span>Belum ada pengeluaran di ${monthLabel}</span>`);
+            if (totalMonthlyExpense > 0) {
+              summaryParts.push(`<span>Total: <strong class="text-on-surface">${formatRupiah(totalMonthlyExpense)}</strong> (Rata-rata ${formatRupiah(avgExp)}/hari)</span>`);
+            }
+          }
+          if (mode !== "expense") {
+            summaryParts.push(peakIncome.income > 0
+              ? `<span class="inline-flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-primary"></span>Masuk Tertinggi: <strong class="text-primary dark:text-on-primary-container">Tgl ${peakIncome.day} ${mShort}</strong> (${formatRupiah(peakIncome.income)})</span>`
+              : `<span>Belum ada pemasukan di ${monthLabel}</span>`);
+            if (mode === "income" && totalMonthlyIncome > 0) {
+              summaryParts.push(`<span>Total: <strong class="text-on-surface">${formatRupiah(totalMonthlyIncome)}</strong> (Rata-rata ${formatRupiah(avgInc)}/hari)</span>`);
+            }
+          }
+
+          insightEl.innerHTML = `
+            <div class="flex flex-wrap items-center gap-md">${summaryParts.join('<span class="hidden sm:inline text-outline-variant">•</span>')}</div>
+            ${legendHtml}
+          `;
+        }
+        return;
+      }
+
+      const periodLabel = getPeriodLabel();
+      const periodTxs = filterTransactionsByPeriod(state.transactions);
 
       if (titleEl) {
         if (mode === "income") titleEl.innerText = "Pemasukan per Hari (Senin – Minggu)";
@@ -3603,10 +3884,26 @@ function upsertRow(sheet, primaryKeyName, primaryKeyValue, rowData) {
       const tableBody = document.getElementById("report-allocations-table");
       tableBody.innerHTML = "";
 
+      const nowDate = new Date();
+      const isSpecificMonthSelected = state.period?.year && state.period.year !== "all" && state.period?.month !== undefined && state.period.month !== "all";
+      const allocPeriod = isSpecificMonthSelected
+        ? state.period
+        : {
+            year: String(nowDate.getFullYear()),
+            month: String(nowDate.getMonth())
+          };
+      const allocLabel = getPeriodLabel(allocPeriod);
+      const allocTxs = filterTransactionsByPeriod(state.transactions, allocPeriod);
+
+      const allocBadge = document.getElementById("report-allocations-period-badge");
+      if (allocBadge) {
+        allocBadge.innerText = isSpecificMonthSelected ? allocLabel : `${allocLabel} (Bulan Sekarang)`;
+      }
+
       const sortedBudgets = [...state.budgets].map(b => {
-        const spent = periodTxs
+        const spent = allocTxs
           .filter(t => t.Kategori === b.Kategori && t.Arus === "Pengeluaran")
-          .reduce((sum, t) => sum + t.Jumlah, 0);
+          .reduce((sum, t) => sum + (Number(t.Jumlah) || 0), 0);
         return { ...b, spent };
       }).sort((a, b) => b.spent - a.spent);
 
@@ -5275,6 +5572,8 @@ function upsertRow(sheet, pkName, pkVal, rowData) {
     window.setTxArus = setTxArus;
     window.setPeriodFilter = setPeriodFilter;
     window.setBudgetPeriodFilter = setBudgetPeriodFilter;
+    window.setDailyChartMonth = setDailyChartMonth;
+    window.setDailyChartScope = setDailyChartScope;
     window.setWeekdayChartMode = setWeekdayChartMode;
 
     // Registry Window Exports
